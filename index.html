@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="vi" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ngữ Pháp và Bài Tập Tiếng Anh (Có Đáp Án)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 45%, #fefce8 100%);
+    color: #0f172a;
+    min-height: 100vh;
+  }
+  /* Thanh cuộn tinh gọn */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+  .formula-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.95); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .animate-pop {
+    animation: popIn 0.22s ease-out forwards;
+  }
+  canvas#fwCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 60;
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+<!-- Canvas hiệu ứng pháo hoa chúc mừng -->
+<canvas id="fwCanvas"></canvas>
+
+<!-- Thanh Header cố định -->
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button id="mobileMenuBtn" type="button" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Mở danh sách chuyên đề">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center font-extrabold text-lg shadow-md">
+        EN
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight tracking-tight">
+          NGỮ PHÁP & BÀI TẬP TIẾNG ANH
+        </h1>
+        <p class="text-xs text-slate-500 font-medium">Hệ thống 10 chuyên đề cốt lõi • Có đáp án & giải thích chi tiết</p>
+      </div>
+    </div>
+
+    <!-- Bộ điều khiển Phát âm, Âm thanh & Tiến độ -->
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <!-- Giọng đọc Anh-Mỹ / Anh-Anh -->
+      <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+        <button id="accentUSBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition">🇺🇸 US</button>
+        <button id="accentUKBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">🇬🇧 UK</button>
+      </div>
+
+      <!-- Thanh chỉnh tốc độ đọc 0.7x - 1.2x -->
+      <div class="hidden sm:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+        <span class="text-xs font-semibold text-slate-600">Tốc độ:</span>
+        <input id="speechRateSlider" type="range" min="0.7" max="1.2" step="0.1" value="1.0" class="w-20 accent-indigo-600 cursor-pointer">
+        <span id="speechRateLabel" class="text-xs font-extrabold text-indigo-700 w-8">1.0x</span>
+      </div>
+
+      <!-- Bật/Tắt âm thanh hiệu ứng -->
+      <button id="sfxToggleBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition flex items-center gap-1.5">
+        <span id="sfxIcon">🔊</span>
+        <span class="hidden md:inline" id="sfxText">Âm thanh: Bật</span>
+      </button>
+
+      <!-- Nút Thi Tổng Hợp -->
+      <button id="openExamModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-1.5">
+        <span>⏱️</span>
+        <span>Thi Tổng Hợp</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Thanh tốc độ đọc riêng cho màn hình điện thoại -->
+  <div class="sm:hidden px-4 pb-2.5 flex items-center justify-between gap-3 border-t border-slate-100 pt-2 bg-slate-50/80">
+    <div class="flex items-center gap-2 flex-1">
+      <span class="text-xs font-semibold text-slate-600 whitespace-nowrap">Tốc độ đọc:</span>
+      <input id="speechRateSliderMobile" type="range" min="0.7" max="1.2" step="0.1" value="1.0" class="w-full max-w-[140px] accent-indigo-600">
+      <span id="speechRateLabelMobile" class="text-xs font-extrabold text-indigo-700">1.0x</span>
+    </div>
+    <div id="overallProgressBadgeMobile" class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">
+      Tiến độ: 0%
+    </div>
+  </div>
+</header>
+
+<!-- Khung nội dung chính -->
+<div class="max-w-7xl mx-auto px-3 sm:px-6 py-5 flex flex-col lg:flex-row gap-6">
+
+  <!-- Drawer nền mờ trên mobile -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Cột trái: Danh sách 10 Chuyên đề & Tiến độ học tập -->
+  <aside id="topicSidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-80 lg:w-80 flex-shrink-0 bg-white lg:bg-transparent transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out flex flex-col h-full lg:h-auto overflow-y-auto p-4 lg:p-0 shadow-2xl lg:shadow-none">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Tiến độ học tập</span>
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg bg-slate-100 text-slate-600">✕</button>
+      </div>
+      <div class="flex items-end justify-between mb-1.5">
+        <span id="progressSummaryText" class="text-sm font-bold text-slate-800">0 / 10 chuyên đề hoàn thành</span>
+        <span id="progressPercentText" class="text-sm font-extrabold text-indigo-600">0%</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="overallProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+        <span id="totalSolvedText">Đã làm đúng: 0 câu</span>
+        <button id="resetProgressBtn" type="button" class="text-rose-600 hover:underline font-semibold">Đặt lại tiến độ</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 flex-1">
+      <div class="px-2 py-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-400">
+        10 Chuyên Đề Ngữ Pháp Cốt Lõi
+      </div>
+      <nav id="topicNavList" class="space-y-1.5 mt-1"></nav>
+    </div>
+  </aside>
+
+  <!-- Cột phải: Nội dung Lý thuyết & Bài tập thực hành -->
+  <main class="flex-1 min-w-0">
+    <!-- Banner thông báo giọng đọc tiếng Việt / trạng thái -->
+    <div id="voiceBanner" class="mb-4 bg-white border border-indigo-100 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700">
+        <span class="text-lg">🎓</span>
+        <span id="voiceStatusMessage" class="font-medium">Chào mừng bạn đến với ứng dụng Ngữ pháp và Bài tập Tiếng Anh! Chọn chuyên đề để bắt đầu học.</span>
+      </div>
+      <button id="replayVietnameseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+        🗣️ Nghe lời chào / nhận xét
+      </button>
+    </div>
+
+    <!-- Khu vực Chế độ Chuyên đề (Lý thuyết + Bài tập) -->
+    <div id="topicViewContainer">
+      <!-- Thẻ tiêu đề chuyên đề & Chuyển Tab Lý thuyết / Bài tập -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 mb-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold mb-2">
+              <span id="topicBadge">CHUYÊN ĐỀ 01</span>
+              <span>•</span>
+              <span id="topicLevelBadge">Cơ bản → Nâng cao</span>
+            </div>
+            <h2 id="topicTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">12 Thì Cơ Bản Trong Tiếng Anh</h2>
+            <p id="topicSubtitle" class="text-sm text-slate-600 mt-1">Nắm vững cấu trúc, cách dùng và dấu hiệu nhận biết của toàn bộ 12 thì quan trọng nhất.</p>
+          </div>
+
+          <div class="flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-full sm:w-auto">
+            <button id="tabTheoryBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold bg-white text-indigo-700 shadow-sm transition">
+              📖 Lý thuyết chi tiết
+            </button>
+            <button id="tabPracticeBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+              ✍️ Bài tập thực hành (<span id="topicQuizCount">10</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1: Nội dung Lý thuyết -->
+      <section id="theorySection" class="space-y-4 animate-pop"></section>
+
+      <!-- Tab 2: Bài tập thực hành theo chuyên đề -->
+      <section id="practiceSection" class="hidden space-y-4 animate-pop"></section>
+    </div>
+
+    <!-- Khu vực Chế độ Thi Tổng Hợp (15 hoặc 30 câu có bấm giờ) -->
+    <div id="examViewContainer" class="hidden space-y-4 animate-pop"></div>
+  </main>
+</div>
+
+<!-- Modal chọn cấu hình Thi Tổng Hợp -->
+<div id="examConfigModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-pop">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">⏱️</span>
+        <h3 class="text-lg font-extrabold text-slate-900">CHẾ ĐỘ THI TỔNG HỢP</h3>
+      </div>
+      <button id="closeExamModalBtn" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+    </div>
+    <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+      Hệ thống sẽ trộn ngẫu nhiên các câu hỏi Trắc nghiệm & Điền từ từ cả <b>10 chuyên đề ngữ pháp</b> để đánh giá năng lực toàn diện của bạn.
+    </p>
+    <div class="space-y-3 mb-6">
+      <label class="block p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/60 cursor-pointer transition" id="examOpt15Label">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <input type="radio" name="examCount" value="15" checked class="w-4 h-4 accent-indigo-600">
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm">Đề Tiêu Chuẩn — 15 Câu Hỏi</div>
+              <div class="text-xs text-slate-500">Thời gian làm bài: 10 phút • Phù hợp ôn tập nhanh</div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white">10:00</span>
+        </div>
+      </label>
+
+      <label class="block p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 cursor-pointer transition" id="examOpt30Label">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <input type="radio" name="examCount" value="30" class="w-4 h-4 accent-indigo-600">
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm">Đề Chuyên Sâu — 30 Câu Hỏi</div>
+              <div class="text-xs text-slate-500">Thời gian làm bài: 20 phút • Kiểm tra tổng lực 10 chuyên đề</div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-500 text-white">20:00</span>
+        </div>
+      </label>
+    </div>
+    <div class="flex gap-3">
+      <button id="cancelExamBtn" type="button" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">Hủy bỏ</button>
+      <button id="startExamBtn" type="button" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-sm shadow-lg transition">🚀 Bắt đầu thi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. DỮ LIỆU 10 CHUYÊN ĐỀ NGỮ PHÁP TIẾNG ANH & KHO BÀI TẬP CÓ ĐÁP ÁN CHI TIẾT
+// ============================================================================
+const GRAMMAR_TOPICS = [
+  {
+    id: 1,
+    shortTitle: "12 Thì cơ bản",
+    title: "1. 12 Thì Cơ Bản Trong Tiếng Anh (English Tenses)",
+    level: "Nền tảng cốt lõi",
+    subtitle: "Hệ thống đầy đủ 12 thì thuộc 3 mốc thời gian: Hiện tại, Quá khứ và Tương lai.",
+    sections: [
+      {
+        heading: "A. Nhóm 4 Thì Hiện Tại (Present Tenses)",
+        points: [
+          {
+            name: "1. Hiện tại đơn (Present Simple)",
+            formulas: {
+              aff: "S + V(s/es) | S + am/is/are + N/Adj",
+              neg: "S + do/does + not + V(nguyên thể) | S + am/is/are + not",
+              que: "Do/Does + S + V(nguyên thể)? | Am/Is/Are + S + ...?"
+            },
+            usage: "Diễn tả thói quen lặp đi lặp lại, chân lý hiển nhiên, sự thật khoa học hoặc lịch trình cố định.",
+            signals: "always, usually, often, sometimes, seldom, never, every day/week/month, once/twice a week.",
+            examples: [
+              { en: "She usually drinks a cup of green tea before work.", vi: "Cô ấy thường uống một tách trà xanh trước giờ làm việc." },
+              { en: "The Earth revolves around the Sun.", vi: "Trái Đất quay xung quanh Mặt Trời." }
+            ]
+          },
+          {
+            name: "2. Hiện tại tiếp diễn (Present Continuous)",
+            formulas: {
+              aff: "S + am/is/are + V-ing",
+              neg: "S + am/is/are + not + V-ing",
+              que: "Am/Is/Are + S + V-ing?"
+            },
+            usage: "Diễn tả hành động đang xảy ra ngay tại thời điểm nói, sự việc tạm thời xung quanh hiện tại hoặc kế hoạch đã sắp xếp chắc chắn.",
+            signals: "now, right now, at the moment, at present, Look!, Listen!, Keep silent!",
+            examples: [
+              { en: "Look! The children are playing happily in the garden.", vi: "Nhìn kìa! Bọn trẻ đang chơi đùa vui vẻ ngoài vườn." },
+              { en: "We are flying to Da Nang tomorrow morning.", vi: "Sáng mai chúng tôi sẽ bay đi Đà Nẵng (đã đặt vé)." }
+            ]
+          },
+          {
+            name: "3. Hiện tại hoàn thành (Present Perfect)",
+            formulas: {
+              aff: "S + have/has + V3/ed",
+              neg: "S + have/has + not + V3/ed",
+              que: "Have/Has + S + V3/ed?"
+            },
+            usage: "Diễn tả hành động bắt đầu trong quá khứ kéo dài đến hiện tại, trải nghiệm sống, hoặc hành động vừa mới xảy ra để lại kết quả ở hiện tại.",
+            signals: "just, already, yet, ever, never, since + mốc thời gian, for + khoảng thời gian, so far, recently.",
+            examples: [
+              { en: "I have lived in Ho Chi Minh City for ten years.", vi: "Tôi đã sống ở Thành phố Hồ Chí Minh được mười năm rồi." },
+              { en: "Have you ever visited Ha Long Bay?", vi: "Bạn đã bao giờ đến thăm Vịnh Hạ Long chưa?" }
+            ]
+          },
+          {
+            name: "4. Hiện tại hoàn thành tiếp diễn (Present Perfect Continuous)",
+            formulas: {
+              aff: "S + have/has + been + V-ing",
+              neg: "S + have/has + not + been + V-ing",
+              que: "Have/Has + S + been + V-ing?"
+            },
+            usage: "Nhấn mạnh tính liên tục không ngừng nghỉ của hành động từ quá khứ cho tới ngay lúc nói.",
+            signals: "all day/week, for hours, since morning, how long.",
+            examples: [
+              { en: "It has been raining heavily since early morning.", vi: "Trời đã mưa tầm tã liên tục từ sáng sớm đến giờ." }
+            ]
+          }
+        ]
+      },
+      {
+        heading: "B. Nhóm 4 Thì Quá Khứ (Past Tenses)",
+        points: [
+          {
+            name: "5. Quá khứ đơn (Past Simple)",
+            formulas: {
+              aff: "S + V2/ed | S + was/were + N/Adj",
+              neg: "S + did + not + V(nguyên thể) | S + was/were + not",
+              que: "Did + S + V(nguyên thể)? | Was/Were + S + ...?"
+            },
+            usage: "Diễn tả hành động đã xảy ra và chấm dứt hoàn toàn tại một thời điểm xác định trong quá khứ.",
+            signals: "yesterday, last night/week/year, ... ago, in 2020, when I was young.",
+            examples: [
+              { en: "They bought a new house in the suburbs last year.", vi: "Họ đã mua một ngôi nhà mới ở vùng ngoại ô vào năm ngoái." }
+            ]
+          },
+          {
+            name: "6. Quá khứ tiếp diễn (Past Continuous)",
+            formulas: {
+              aff: "S + was/were + V-ing",
+              neg: "S + was/were + not + V-ing",
+              que: "Was/Were + S + V-ing?"
+            },
+            usage: "Diễn tả hành động đang diễn ra tại một thời điểm cụ thể trong quá khứ, hoặc đang diễn ra thì có hành động khác xen vào (chia Quá khứ đơn).",
+            signals: "at 8 p.m. yesterday, at that time, while, when.",
+            examples: [
+              { en: "While I was cooking dinner, the phone suddenly rang.", vi: "Trong lúc tôi đang nấu bữa tối thì điện thoại bỗng reo lên." }
+            ]
+          },
+          {
+            name: "7. Quá khứ hoàn thành (Past Perfect)",
+            formulas: {
+              aff: "S + had + V3/ed",
+              neg: "S + had + not + V3/ed",
+              que: "Had + S + V3/ed?"
+            },
+            usage: "Diễn tả hành động xảy ra trước một hành động khác hoặc trước một mốc thời gian trong quá khứ (tiền quá khứ).",
+            signals: "before, after, by the time, as soon as, until.",
+            examples: [
+              { en: "By the time we arrived at the station, the train had already left.", vi: "Vào lúc chúng tôi tới nhà ga thì chuyến tàu đã rời đi rồi." }
+            ]
+          },
+          {
+            name: "8. Quá khứ hoàn thành tiếp diễn (Past Perfect Continuous)",
+            formulas: {
+              aff: "S + had + been + V-ing",
+              neg: "S + had + not + been + V-ing",
+              que: "Had + S + been + V-ing?"
+            },
+            usage: "Nhấn mạnh quá trình kéo dài liên tục của một hành động trước khi một sự việc khác xảy ra trong quá khứ.",
+            signals: "for + khoảng thời gian + before/until + QKĐ.",
+            examples: [
+              { en: "She had been studying for three hours before her friends came.", vi: "Cô ấy đã học liên tục suốt ba tiếng đồng hồ trước khi bạn bè tới." }
+            ]
+          }
+        ]
+      },
+      {
+        heading: "C. Nhóm 4 Thì Tương Lai (Future Tenses)",
+        points: [
+          {
+            name: "9. Tương lai đơn (Future Simple) & 10. Tương lai gần (Be going to)",
+            formulas: {
+              aff: "S + will + V(inf)  |  S + am/is/are + going to + V(inf)",
+              neg: "S + will not (won't) + V(inf)  |  S + am/is/are + not + going to + V(inf)",
+              que: "Will + S + V(inf)?  |  Am/Is/Are + S + going to + V(inf)?"
+            },
+            usage: "Will dùng cho quyết định tức thì lúc nói, lời hứa, dự đoán không có căn cứ. Be going to dùng cho dự định từ trước hoặc dự đoán có bằng chứng rõ ràng.",
+            signals: "tomorrow, next week/month, in the future, I think/hope/promise.",
+            examples: [
+              { en: "Look at those dark clouds! It is going to rain soon.", vi: "Nhìn những đám mây đen kia kìa! Trời sắp mưa rồi." },
+              { en: "I promise I will call you as soon as I land.", vi: "Tôi hứa sẽ gọi cho bạn ngay khi tôi hạ cánh." }
+            ]
+          },
+          {
+            name: "11. Tương lai tiếp diễn & 12. Tương lai hoàn thành",
+            formulas: {
+              aff: "TLTD: S + will + be + V-ing  |  TLHT: S + will + have + V3/ed",
+              neg: "TLTD: S + won't + be + V-ing  |  TLHT: S + won't + have + V3/ed",
+              que: "Will + S + be + V-ing?  |  Will + S + have + V3/ed?"
+            },
+            usage: "Tương lai tiếp diễn: đang diễn ra tại thời điểm cụ thể ở tương lai. Tương lai hoàn thành: hoàn tất trước một mốc thời gian ở tương lai.",
+            signals: "at this time tomorrow (TLTD); by + mốc tương lai, by the end of next month (TLHT).",
+            examples: [
+              { en: "At 9 a.m. tomorrow, we will be attending an important meeting.", vi: "Vào 9 giờ sáng mai, chúng tôi sẽ đang tham dự một cuộc họp quan trọng." },
+              { en: "By next June, she will have graduated from university.", vi: "Trước tháng Sáu tới, cô ấy sẽ đã tốt nghiệp đại học." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "By the time the firefighters arrived, the fire ______ most of the wooden house.",
+        options: ["destroyed", "has destroyed", "had destroyed", "was destroying"],
+        answer: 2,
+        explanation: "Cấu trúc 'By the time + S + V2/ed (quá khứ đơn), S + had + V3/ed (quá khứ hoàn thành)' diễn tả hành động xảy ra hoàn tất trước một hành động khác trong quá khứ."
+      },
+      {
+        type: "mcq",
+        question: "Listen! Someone ______ at the front door. Can you open it?",
+        options: ["knocks", "is knocking", "knocked", "has knocked"],
+        answer: 1,
+        explanation: "Động từ mệnh lệnh 'Listen!' là dấu hiệu nhận biết thì Hiện tại tiếp diễn (is knocking) diễn tả hành động đang diễn ra ngay lúc nói."
+      },
+      {
+        type: "fill",
+        question: "My father ______ (work) as a civil engineer in this company since 2015.",
+        answer: "has worked",
+        accept: ["has worked", "has been working"],
+        explanation: "Có 'since 2015' (mốc thời gian từ quá khứ kéo dài tới hiện tại) nên chia thì Hiện tại hoàn thành 'has worked' (hoặc 'has been working')."
+      },
+      {
+        type: "mcq",
+        question: "At this time next Sunday, our family ______ on the beach in Nha Trang.",
+        options: ["will relax", "will be relaxing", "relaxes", "have relaxed"],
+        answer: 1,
+        explanation: "'At this time next Sunday' chỉ một thời điểm xác định trong tương lai -> dùng thì Tương lai tiếp diễn (will be relaxing)."
+      },
+      {
+        type: "mcq",
+        question: "When I ______ home last night, my younger sister was doing her homework.",
+        options: ["come", "came", "was coming", "had come"],
+        answer: 1,
+        explanation: "Hành động đang diễn ra trong quá khứ (was doing) thì có hành động khác xen vào -> hành động xen vào chia Quá khứ đơn (came)."
+      },
+      {
+        type: "fill",
+        question: "Water ______ (boil) at 100 degrees Celsius under normal atmospheric pressure.",
+        answer: "boils",
+        accept: ["boils"],
+        explanation: "Chân lý, quy luật khoa học hiển nhiên luôn đúng -> chia thì Hiện tại đơn. Chủ ngữ 'Water' số ít nên động từ thêm 's' thành 'boils'."
+      }
+    ]
+  },
+
+  {
+    id: 2,
+    shortTitle: "Câu bị động",
+    title: "2. Câu Bị Động (Passive Voice)",
+    level: "Cơ bản → Trung cấp",
+    subtitle: "Cách chuyển đổi từ câu chủ động sang câu bị động chuẩn xác qua các thì và cấu trúc đặc biệt.",
+    sections: [
+      {
+        heading: "A. Công thức chung & Quy tắc chuyển đổi",
+        points: [
+          {
+            name: "1. Công thức tổng quát của Câu bị động",
+            formulas: {
+              aff: "S + be (chia theo thì) + V3/ed + (by O)",
+              neg: "S + be + not + V3/ed + (by O)",
+              que: "Be + S + V3/ed + (by O)?"
+            },
+            usage: "Dùng khi muốn nhấn mạnh đối tượng chịu tác động của hành động, hoặc không biết/không cần nhắc tới người thực hiện hành động.",
+            signals: "Tân ngữ (O) của câu chủ động đưa lên làm Chủ ngữ (S) mới. Trạng từ chỉ nơi chốn đứng trước 'by O', trạng từ chỉ thời gian đứng sau 'by O'.",
+            examples: [
+              { en: "Active: People speak English all over the world. → Passive: English is spoken all over the world.", vi: "Tiếng Anh được nói trên khắp thế giới (lược bỏ 'by people')." },
+              { en: "This bridge was built by local workers in 2018.", vi: "Cây cầu này được xây dựng bởi các công nhân địa phương vào năm 2018." }
+            ]
+          },
+          {
+            name: "2. Bảng chuyển đổi Bị động theo các thì & Động từ khuyết thiếu",
+            formulas: {
+              aff: "HTĐ: am/is/are + V3/ed  |  QKĐ: was/were + V3/ed  |  HTHT: have/has been + V3/ed",
+              neg: "HTTD: am/is/are being + V3/ed  |  QKTD: was/were being + V3/ed",
+              que: "Modal Verbs (can/must/should/will...): Modal + be + V3/ed"
+            },
+            usage: "Lưu ý các thì tiếp diễn luôn có 'being' trước V3/ed; các thì hoàn thành luôn có 'been' trước V3/ed.",
+            signals: "Nếu chủ ngữ chủ động là đại từ bất định (someone, people, they, everyone) thì lược bỏ 'by O'.",
+            examples: [
+              { en: "The report must be submitted before Friday afternoon.", vi: "Bản báo cáo phải được nộp trước chiều thứ Sáu." },
+              { en: "A new hospital is being constructed near our neighborhood.", vi: "Một bệnh viện mới đang được xây dựng gần khu phố của chúng ta." }
+            ]
+          },
+          {
+            name: "3. Cấu trúc Bị động nhờ vả (Causative Form)",
+            formulas: {
+              aff: "Have + something + V3/ed  |  Get + something + V3/ed",
+              neg: "Don't/Didn't + have/get + something + V3/ed",
+              que: "Do/Did + S + have/get + something + V3/ed?"
+            },
+            usage: "Diễn tả việc thuê hoặc nhờ người khác làm gì đó cho mình (cắt tóc, sửa xe, khám răng...).",
+            signals: "have/get + vật + V3/ed.",
+            examples: [
+              { en: "I had my laptop repaired at the service center yesterday.", vi: "Hôm qua tôi đã mang chiếc máy tính xách tay đi sửa ở trung tâm bảo hành." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "The ancient temple ______ carefully by archaeologists for the past two years.",
+        options: ["has restored", "has been restored", "was restored", "is restoring"],
+        answer: 1,
+        explanation: "'The ancient temple' (ngôi đền cổ) là vật chịu tác động nên dùng bị động. Có 'for the past two years' -> Hiện tại hoàn thành bị động: 'has been restored'."
+      },
+      {
+        type: "mcq",
+        question: "All plastic bottles ______ into the recycling bin after use.",
+        options: ["should put", "should be put", "should be putting", "should have put"],
+        answer: 1,
+        explanation: "Bị động với động từ khiếm khuyết: 'should + be + V3/ed'. Quá khứ phân từ của 'put' vẫn là 'put' -> 'should be put'."
+      },
+      {
+        type: "fill",
+        question: "Romeo and Juliet ______ (write) by William Shakespeare in the late 16th century.",
+        answer: "was written",
+        accept: ["was written"],
+        explanation: "Tác phẩm văn học ở số ít và mốc thời gian quá khứ 'in the late 16th century' -> Quá khứ đơn bị động: 'was written'."
+      },
+      {
+        type: "mcq",
+        question: "Look! The road in front of our school ______ right now.",
+        options: ["is repaving", "is being repaved", "was repaved", "has been repaved"],
+        answer: 1,
+        explanation: "'Look!' và 'right now' chỉ hành động đang diễn ra ở hiện tại; chủ ngữ 'The road' bị tác động -> Hiện tại tiếp diễn bị động: 'is being repaved'."
+      },
+      {
+        type: "fill",
+        question: "Sarah goes to the salon every month to have her hair ______ (cut).",
+        answer: "cut",
+        accept: ["cut"],
+        explanation: "Cấu trúc bị động nhờ vả: 'have + something + V3/ed'. Phân từ hai của 'cut' là 'cut'."
+      }
+    ]
+  },
+
+  {
+    id: 3,
+    shortTitle: "Câu điều kiện",
+    title: "3. Câu Điều Kiện (Conditional Sentences)",
+    level: "Cơ bản → Nâng cao",
+    subtitle: "Các loại câu điều kiện loại 0, 1, 2, 3, điều kiện hỗn hợp và cấu trúc đảo ngữ.",
+    sections: [
+      {
+        heading: "A. 4 Loại Câu Điều Kiện Chính (Loại 0, 1, 2, 3)",
+        points: [
+          {
+            name: "1. Điều kiện Loại 0 & Loại 1 (Có thật ở hiện tại/tương lai)",
+            formulas: {
+              aff: "Loại 0: If + S + V(s/es), S + V(s/es)  |  Loại 1: If + S + V(s/es), S + will/can/may + V(inf)",
+              neg: "Unless = If ... not (Trừ khi / Nếu không)",
+              que: "Will/Can + S + V(inf) + if + S + V(s/es)?"
+            },
+            usage: "Loại 0 diễn tả sự thật hiển nhiên, quy luật tự nhiên. Loại 1 diễn tả giả thiết hoàn toàn có thể xảy ra ở hiện tại hoặc tương lai.",
+            signals: "If, Unless, Provided that, As long as.",
+            examples: [
+              { en: "If you heat ice, it melts into water.", vi: "Nếu bạn đun nóng nước đá, nó sẽ tan thành nước. (Loại 0)" },
+              { en: "If the weather is fine tomorrow, we will go hiking.", vi: "Nếu ngày mai thời tiết đẹp, chúng ta sẽ đi leo núi. (Loại 1)" }
+            ]
+          },
+          {
+            name: "2. Điều kiện Loại 2 (Không có thật ở hiện tại)",
+            formulas: {
+              aff: "If + S + V2/ed (to be: were cho mọi ngôi), S + would/could/might + V(inf)",
+              neg: "If + S + didn't + V(inf) / weren't, S + wouldn't + V(inf)",
+              que: "Would/Could + S + V(inf) + if + S + V2/ed?"
+            },
+            usage: "Diễn tả điều giả định trái ngược với thực tế ở hiện tại hoặc đưa ra lời khuyên ('If I were you...').",
+            signals: "Động từ 'to be' ở mệnh đề If luôn ưu tiên dùng 'were' cho cả ngôi số ít (I, he, she, it).",
+            examples: [
+              { en: "If I were you, I would accept that scholarship offer.", vi: "Nếu tôi là bạn, tôi sẽ chấp nhận lời mời học bổng đó." },
+              { en: "If he knew her phone number, he would call her right now.", vi: "Nếu anh ấy biết số điện thoại của cô ấy, anh ấy đã gọi ngay bây giờ rồi (thực tế là không biết)." }
+            ]
+          },
+          {
+            name: "3. Điều kiện Loại 3 (Không có thật ở quá khứ) & Điều kiện Hỗn hợp",
+            formulas: {
+              aff: "Loại 3: If + S + had + V3/ed, S + would/could/might + have + V3/ed",
+              neg: "Hỗn hợp (3-2): If + S + had + V3/ed (quá khứ), S + would + V(inf) + now (hiện tại)",
+              que: "Đảo ngữ: Were + S + ... / Had + S + V3/ed, S + would..."
+            },
+            usage: "Loại 3 diễn tả sự tiếc nuối về một sự việc đã không xảy ra trong quá khứ. Hỗn hợp kết nối nguyên nhân quá khứ với kết quả hiện tại.",
+            signals: "yesterday, last year (mệnh đề If) + now, today (mệnh đề chính).",
+            examples: [
+              { en: "If she had left earlier, she wouldn't have missed the flight.", vi: "Nếu cô ấy rời đi sớm hơn, cô ấy đã không bị lỡ chuyến bay rồi." },
+              { en: "If I had taken that medicine yesterday, I would feel much better now.", vi: "Nếu hôm qua tôi uống thuốc đó thì bây giờ tôi đã thấy khỏe hơn nhiều rồi." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "If I ______ enough money right now, I would buy that electric car.",
+        options: ["have", "had", "had had", "will have"],
+        answer: 1,
+        explanation: "Mệnh đề chính dùng 'would buy' (would + V-inf) và có trạng từ 'right now' -> Câu điều kiện loại 2 diễn tả điều không có thật ở hiện tại -> mệnh đề If chia V2/ed ('had')."
+      },
+      {
+        type: "mcq",
+        question: "If they ______ more carefully, the traffic accident wouldn't have happened yesterday.",
+        options: ["drove", "have driven", "had driven", "would drive"],
+        answer: 2,
+        explanation: "Mệnh đề chính dùng 'wouldn't have happened' + 'yesterday' -> Câu điều kiện loại 3 -> mệnh đề If chia Quá khứ hoàn thành ('had driven')."
+      },
+      {
+        type: "fill",
+        question: "Unless you ______ (study) harder, you will not pass the final exam.",
+        answer: "study",
+        accept: ["study"],
+        explanation: "'Unless' = 'If ... not'. Mệnh đề chính dùng 'will not pass' -> Câu điều kiện loại 1 -> mệnh đề Unless chia Hiện tại đơn ('study')."
+      },
+      {
+        type: "mcq",
+        question: "If I ______ you, I wouldn't stay up so late before an important interview.",
+        options: ["am", "was", "were", "had been"],
+        answer: 2,
+        explanation: "Cấu trúc đưa ra lời khuyên kinh điển trong câu điều kiện loại 2: 'If I were you, I would/wouldn't + V(inf)'."
+      },
+      {
+        type: "mcq",
+        question: "______ you need any further assistance, please do not hesitate to contact us.",
+        options: ["Should", "Were", "Had", "Unless"],
+        answer: 0,
+        explanation: "Đảo ngữ câu điều kiện loại 1: 'Should + S + V(nguyên thể), mệnh đề chính (câu mệnh lệnh/will + V)'."
+      }
+    ]
+  },
+
+  {
+    id: 4,
+    shortTitle: "Mệnh đề quan hệ",
+    title: "4. Mệnh Đề Quan Hệ (Relative Clauses)",
+    level: "Trung cấp → Nâng cao",
+    subtitle: "Cách dùng Who, Whom, Which, That, Whose, Where, When, Why và rút gọn mệnh đề quan hệ.",
+    sections: [
+      {
+        heading: "A. Các Đại Từ & Trạng Từ Quan Hệ Thông Dụng",
+        points: [
+          {
+            name: "1. Đại từ quan hệ: Who, Whom, Which, That, Whose",
+            formulas: {
+              aff: "N (người) + WHO + V  |  N (người) + WHOM + S + V",
+              neg: "N (vật/sự việc) + WHICH + V / S + V  |  N (người/vật) + WHOSE + N",
+              que: "THAT thay thế cho Who/Whom/Which trong mệnh đề quan hệ xác định (không có dấu phẩy)."
+            },
+            usage: "Dùng để nối hai mệnh đề, bổ sung thông tin làm rõ nghĩa cho danh từ đứng ngay phía trước.",
+            signals: "Không dùng 'that' sau dấu phẩy (,) và sau giới từ (in, on, at, to, for...).",
+            examples: [
+              { en: "The woman who is standing near the window is our English teacher.", vi: "Người phụ nữ đang đứng gần cửa sổ là giáo viên tiếng Anh của chúng tôi." },
+              { en: "I really admire the student whose essay won the first prize.", vi: "Tôi thực sự ngưỡng mộ bạn học sinh có bài luận giành giải nhất." }
+            ]
+          },
+          {
+            name: "2. Trạng từ quan hệ: Where, When, Why",
+            formulas: {
+              aff: "N (nơi chốn) + WHERE (= in/on/at which) + S + V",
+              neg: "N (thời gian) + WHEN (= in/on/at which) + S + V",
+              que: "The reason + WHY (= for which) + S + V"
+            },
+            usage: "Thay thế cho cụm giới từ chỉ nơi chốn, thời gian hoặc lý do.",
+            signals: "Nếu sau danh từ chỉ nơi chốn là động từ (không có chủ ngữ riêng) thì dùng 'which/that' chứ không dùng 'where'.",
+            examples: [
+              { en: "This is the peaceful village where I spent my childhood.", vi: "Đây là ngôi làng yên bình nơi tôi đã trải qua thời thơ ấu." },
+              { en: "Do you remember the day when we first met?", vi: "Bạn có nhớ cái ngày mà chúng ta gặp nhau lần đầu không?" }
+            ]
+          },
+          {
+            name: "3. Rút gọn Mệnh đề quan hệ (Reduced Relative Clauses)",
+            formulas: {
+              aff: "Chủ động: lược bỏ đại từ quan hệ, đưa động từ về V-ing",
+              neg: "Bị động: lược bỏ đại từ quan hệ + be, giữ lại V3/ed",
+              que: "Sau số thứ tự (the first, the second, the only, so sánh nhất): dùng to V"
+            },
+            usage: "Giúp câu văn ngắn gọn, súc tích và mang tính học thuật cao hơn.",
+            signals: "The first/last/only + N + to V.",
+            examples: [
+              { en: "The boy playing (who is playing) the piano is my nephew.", vi: "Cậu bé đang chơi đàn piano là cháu trai của tôi." },
+              { en: "Neil Armstrong was the first person to walk on the Moon.", vi: "Neil Armstrong là người đầu tiên đặt chân lên Mặt Trăng." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "The young engineer ______ designed this solar-powered car graduated from Hanoi University.",
+        options: ["which", "whom", "who", "whose"],
+        answer: 2,
+        explanation: "Danh từ đứng trước là 'The young engineer' (chỉ người) và ngay sau chỗ trống là động từ 'designed' -> cần đại từ quan hệ làm chủ ngữ chỉ người là 'who'."
+      },
+      {
+        type: "mcq",
+        question: "Hoi An Ancient Town, ______ attracts millions of tourists every year, is famous for its lanterns.",
+        options: ["that", "which", "where", "who"],
+        answer: 1,
+        explanation: "Danh từ chỉ địa danh 'Hoi An Ancient Town' có dấu phẩy (mệnh đề không xác định) và sau chỗ trống là động từ 'attracts' -> dùng 'which' (không dùng 'that' sau dấu phẩy và không dùng 'where' vì thiếu chủ ngữ)."
+      },
+      {
+        type: "fill",
+        question: "Mr. Brown, ______ son is studying medicine in London, is a retired doctor.",
+        answer: "whose",
+        accept: ["whose"],
+        explanation: "Sau chỗ trống là danh từ 'son' thuộc quyền sở hữu của 'Mr. Brown' -> dùng đại từ quan hệ sở hữu 'whose'."
+      },
+      {
+        type: "mcq",
+        question: "All the books ______ on the top shelf belong to the school library.",
+        options: ["placing", "placed", "are placed", "which placed"],
+        answer: 1,
+        explanation: "Rút gọn mệnh đề quan hệ mang nghĩa bị động ('which are placed') -> lược bỏ đại từ và 'to be', giữ lại phân từ hai 'placed'."
+      },
+      {
+        type: "mcq",
+        question: "She was the last candidate ______ the interview room yesterday.",
+        options: ["leaving", "left", "to leave", "who leaving"],
+        answer: 2,
+        explanation: "Sau cụm từ chỉ thứ tự 'the last + danh từ', mệnh đề quan hệ được rút gọn bằng động từ nguyên mẫu có 'to' -> 'to leave'."
+      }
+    ]
+  },
+
+  {
+    id: 5,
+    shortTitle: "Câu tường thuật",
+    title: "5. Câu Tường Thuật (Reported Speech)",
+    level: "Trung cấp",
+    subtitle: "Quy tắc lùi thì, đổi đại từ và đổi trạng từ chỉ thời gian/nơi chốn khi thuật lại lời nói.",
+    sections: [
+      {
+        heading: "A. 3 Quy Tắc Vàng Khi Chuyển Sang Câu Tường Thuật",
+        points: [
+          {
+            name: "1. Quy tắc lùi thì (Backshift of Tenses)",
+            formulas: {
+              aff: "Hiện tại đơn → Quá khứ đơn  |  Hiện tại tiếp diễn → Quá khứ tiếp diễn",
+              neg: "Hiện tại hoàn thành / Quá khứ đơn → Quá khứ hoàn thành (had + V3/ed)",
+              que: "will → would  |  can → could  |  may → might  |  must / have to → had to"
+            },
+            usage: "Khi động từ tường thuật ở quá khứ (said, told, asked...), động từ trong lời nói trực tiếp phải lùi về một bậc thì quá khứ.",
+            signals: "Ngoại lệ: Không lùi thì nếu động từ tường thuật ở hiện tại (says) hoặc lời nói diễn tả chân lý hiển nhiên.",
+            examples: [
+              { en: "Direct: 'I am working on a new project,' Tom said. → Reported: Tom said (that) he was working on a new project.", vi: "Tom nói rằng anh ấy đang làm một dự án mới." }
+            ]
+          },
+          {
+            name: "2. Bảng đổi Trạng từ chỉ thời gian & nơi chốn",
+            formulas: {
+              aff: "now → then  |  today → that day  |  tonight → that night",
+              neg: "yesterday → the day before / the previous day  |  tomorrow → the next/following day",
+              que: "here → there  |  this → that  |  these → those  |  ago → before"
+            },
+            usage: "Chuyển đổi mốc thời gian và không gian cho phù hợp với ngữ cảnh người kể lại.",
+            signals: "say (to O) that... / tell O that...",
+            examples: [
+              { en: "She told me that she had visited her grandparents the week before.", vi: "Cô ấy kể với tôi rằng cô ấy đã về thăm ông bà vào tuần trước đó." }
+            ]
+          },
+          {
+            name: "3. Câu hỏi & Câu mệnh lệnh trong Tường thuật",
+            formulas: {
+              aff: "Câu hỏi Yes/No: S + asked (+ O) + if/whether + S + V (lùi thì, không đảo ngữ)",
+              neg: "Câu hỏi Wh-: S + asked (+ O) + Wh-word + S + V (lùi thì, không đảo ngữ)",
+              que: "Mệnh lệnh/Yêu cầu: S + told/asked + O + (not) + to V(inf)"
+            },
+            usage: "Lưu ý cực kỳ quan trọng: trong câu hỏi tường thuật, trật tự từ trở về dạng khẳng định (S + V), không dùng trợ động từ do/does/did và bỏ dấu chấm hỏi.",
+            signals: "asked, wanted to know, wondered, advised, warned, reminded.",
+            examples: [
+              { en: "He asked me where I lived and what I did for a living.", vi: "Anh ấy hỏi tôi sống ở đâu và làm nghề gì." },
+              { en: "The doctor advised him to drink more water and exercise regularly.", vi: "Bác sĩ khuyên anh ấy nên uống nhiều nước hơn và tập thể dục đều đặn." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "Lan said that she ______ to Da Lat with her family the following week.",
+        options: ["will travel", "would travel", "traveled", "has traveled"],
+        answer: 1,
+        explanation: "Động từ tường thuật 'said' ở quá khứ và có 'the following week' (chuyển từ 'next week') -> lùi 'will travel' thành 'would travel'."
+      },
+      {
+        type: "mcq",
+        question: "The tourist asked the police officer how ______ to the nearest metro station.",
+        options: ["could he get", "he could get", "can he get", "did he get"],
+        answer: 1,
+        explanation: "Trong câu hỏi tường thuật không đảo trợ động từ lên trước chủ ngữ và phải lùi thì -> 'how he could get'."
+      },
+      {
+        type: "fill",
+        question: "The teacher told the students ______ (not/talk) during the examination.",
+        answer: "not to talk",
+        accept: ["not to talk"],
+        explanation: "Cấu trúc tường thuật câu mệnh lệnh phủ định: 'tell/ask + O + not + to V(inf)' -> 'not to talk'."
+      },
+      {
+        type: "mcq",
+        question: "Mark said, 'I bought this camera yesterday.' → Mark said that he ______ that camera the day before.",
+        options: ["bought", "has bought", "had bought", "was buying"],
+        answer: 2,
+        explanation: "Thì Quá khứ đơn ('bought') trong câu trực tiếp khi chuyển sang tường thuật sẽ lùi về Quá khứ hoàn thành ('had bought')."
+      },
+      {
+        type: "mcq",
+        question: "She asked me ______ I had ever tried traditional Japanese sushi.",
+        options: ["that", "whether", "what", "which"],
+        answer: 1,
+        explanation: "Câu hỏi dạng Yes/No ('Have you ever tried...?') khi chuyển sang câu tường thuật dùng 'if' hoặc 'whether'."
+      }
+    ]
+  },
+
+  {
+    id: 6,
+    shortTitle: "Động từ khuyết thiếu",
+    title: "6. Động Từ Khiếm Khuyết (Modal Verbs)",
+    level: "Cơ bản → Nâng cao",
+    subtitle: "Cách dùng Can, Could, May, Might, Must, Have to, Should, Ought to và dự đoán trong quá khứ.",
+    sections: [
+      {
+        heading: "A. Chức Năng Các Động Từ Khiếm Khuyết Thông Dụng",
+        points: [
+          {
+            name: "1. Khả năng, Xin phép & Lời khuyên",
+            formulas: {
+              aff: "S + Modal Verb + V(nguyên thể không 'to')",
+              neg: "S + Modal Verb + not + V(nguyên thể)",
+              que: "Modal Verb + S + V(nguyên thể)?"
+            },
+            usage: "Can/Could (khả năng, lời đề nghị lịch sự); May/Might (xin phép, khả năng xảy ra 30-50%); Should/Ought to/Had better (lời khuyên nên làm gì).",
+            signals: "Động từ theo sau Modal Verb luôn ở dạng nguyên thể không 'to' và không chia theo ngôi.",
+            examples: [
+              { en: "You had better wear a warm coat because it is freezing outside.", vi: "Bạn nên mặc một chiếc áo khoác ấm vì bên ngoài trời đang rất lạnh." },
+              { en: "Could you please pass me the salt?", vi: "Bạn có thể vui lòng chuyển giúp tôi lọ muối được không?" }
+            ]
+          },
+          {
+            name: "2. Phân biệt Must, Have to, Mustn't và Don't have to",
+            formulas: {
+              aff: "Must: Bắt buộc xuất phát từ cảm xúc/quyết tâm chủ quan  |  Have to: Bắt buộc do nội quy/hoàn cảnh khách quan",
+              neg: "Mustn't: CẤM ĐOÁN tuyệt đối không được làm  |  Don't/Doesn't have to: KHÔNG CẦN THIẾT phải làm",
+              que: "Do/Does + S + have to + V(inf)?"
+            },
+            usage: "Rất hay ra trong các bài thi: 'mustn't' mang nghĩa cấm đoán, còn 'don't have to' (= needn't) chỉ mang nghĩa không cần thiết.",
+            signals: "No smoking = You mustn't smoke; Free entry = You don't have to pay.",
+            examples: [
+              { en: "Visitors mustn't touch the paintings in the museum.", vi: "Khách tham quan tuyệt đối không được chạm vào các bức tranh trong bảo tàng." },
+              { en: "Tomorrow is Sunday, so I don't have to wake up early.", vi: "Ngày mai là Chủ Nhật nên tôi không cần phải thức dậy sớm." }
+            ]
+          },
+          {
+            name: "3. Suy đoán logic trong Quá khứ (Modal + have + V3/ed)",
+            formulas: {
+              aff: "Must have + V3/ed: Chắc hẳn đã xảy ra (căn cứ rõ ràng ở quá khứ)",
+              neg: "Can't / Couldn't have + V3/ed: Chắc chắn không thể đã xảy ra",
+              que: "Should have + V3/ed: Đáng lẽ ra nên làm nhưng đã không làm"
+            },
+            usage: "Dùng để suy luận về một sự việc đã xảy ra trong quá khứ dựa trên dấu vết hiện tại.",
+            signals: "The ground is wet → It must have rained last night.",
+            examples: [
+              { en: "The streets are completely wet. It must have rained heavily last night.", vi: "Đường phố ướt sũng cả rồi. Chắc hẳn đêm qua trời đã mưa rất to." },
+              { en: "You should have told me about the problem earlier.", vi: "Đáng lẽ ra bạn nên nói cho tôi biết về vấn đề này sớm hơn." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "Entry to the national exhibition is completely free; you ______ buy a ticket.",
+        options: ["mustn't", "don't have to", "can't", "shouldn't"],
+        answer: 1,
+        explanation: "Vé vào cửa miễn phí nên bạn 'không cần thiết' phải mua vé -> dùng 'don't have to' (không dùng 'mustn't' vì 'mustn't' nghĩa là cấm đoán)."
+      },
+      {
+        type: "mcq",
+        question: "David isn't at his desk and his car is gone. He ______ home already.",
+        options: ["must go", "must have gone", "should go", "can't have gone"],
+        answer: 1,
+        explanation: "Suy đoán có căn cứ chắc chắn về một hành động đã xảy ra trong quá khứ -> dùng 'must have + V3/ed' ('must have gone')."
+      },
+      {
+        type: "fill",
+        question: "Students ______ (must/not) use mobile phones during the written test.",
+        answer: "mustn't",
+        accept: ["mustn't", "must not"],
+        explanation: "Quy định nghiêm cấm sử dụng điện thoại trong giờ thi -> dùng 'mustn't' hoặc 'must not'."
+      },
+      {
+        type: "mcq",
+        question: "I regret not bringing my umbrella. I ______ to the weather forecast this morning.",
+        options: ["must listen", "should have listened", "can't have listened", "needn't listen"],
+        answer: 1,
+        explanation: "Diễn tả sự hối tiếc vì đáng lẽ nên làm điều gì đó trong quá khứ nhưng đã không làm -> 'should have + V3/ed' ('should have listened')."
+      },
+      {
+        type: "mcq",
+        question: "You look exhausted. You had better ______ a short break before continuing.",
+        options: ["to take", "take", "taking", "took"],
+        answer: 1,
+        explanation: "Cấu trúc 'had better + V(nguyên thể không to)' dùng để đưa ra lời khuyên -> 'take'."
+      }
+    ]
+  },
+
+  {
+    id: 7,
+    shortTitle: "So sánh tính từ & trạng từ",
+    title: "7. So Sánh Tính Từ & Trạng Từ (Comparisons)",
+    level: "Cơ bản → Nâng cao",
+    subtitle: "So sánh bằng, so sánh hơn, so sánh nhất, so sánh kép (càng... càng) và các trường hợp bất quy tắc.",
+    sections: [
+      {
+        heading: "A. Các Cấp Độ So Sánh Cơ Bản & Nâng Cao",
+        points: [
+          {
+            name: "1. So sánh bằng (Equal Comparison)",
+            formulas: {
+              aff: "S1 + V + as + Adj/Adv + as + S2",
+              neg: "S1 + V(phủ định) + not + as/so + Adj/Adv + as + S2",
+              que: "Danh từ: the same + N + as..."
+            },
+            usage: "So sánh hai người hoặc hai vật có mức độ tương đương nhau.",
+            signals: "as ... as, not so/as ... as, twice as ... as.",
+            examples: [
+              { en: "This smartphone is twice as expensive as my old one.", vi: "Chiếc điện thoại thông minh này đắt gấp đôi chiếc cũ của tôi." }
+            ]
+          },
+          {
+            name: "2. So sánh hơn (Comparative) & So sánh nhất (Superlative)",
+            formulas: {
+              aff: "Tính từ/Trạng từ ngắn: Adj/Adv-er + than  |  the + Adj/Adv-est",
+              neg: "Tính từ/Trạng từ dài: more + Adj/Adv + than  |  the most + Adj/Adv",
+              que: "Bất quy tắc: good/well → better → best | bad/badly → worse → worst | far → farther/further"
+            },
+            usage: "So sánh hơn dùng giữa 2 đối tượng (có 'than'); so sánh nhất dùng từ 3 đối tượng trở lên (luôn có 'the').",
+            signals: "Nhấn mạnh so sánh hơn bằng: much, far, a lot (much better, far more interesting).",
+            examples: [
+              { en: "Mount Everest is the highest mountain in the world.", vi: "Đỉnh Everest là ngọn núi cao nhất trên thế giới." },
+              { en: "Traveling by high-speed train is much faster than taking a bus.", vi: "Đi bằng tàu cao tốc nhanh hơn nhiều so với đi xe buýt." }
+            ]
+          },
+          {
+            name: "3. So sánh kép (Double Comparison: Càng... càng)",
+            formulas: {
+              aff: "The + so sánh hơn + S1 + V1, the + so sánh hơn + S2 + V2",
+              neg: "Ví dụ ngắn: The harder you work, the more successful you become.",
+              que: "Càng ngày càng: Adj-er and Adj-er  |  more and more + Adj/Adv"
+            },
+            usage: "Diễn tả sự biến đổi tỷ lệ thuận hoặc tỷ lệ nghịch giữa hai vế sự việc.",
+            signals: "Hai vế đều bắt đầu bằng mạo từ 'The' đi kèm hình thức so sánh hơn.",
+            examples: [
+              { en: "The earlier we leave, the sooner we will reach the destination.", vi: "Chúng ta khởi hành càng sớm thì càng tới đích nhanh hơn." },
+              { en: "Artificial intelligence is becoming more and more popular in education.", vi: "Trí tuệ nhân tạo đang trở nên ngày càng phổ biến trong giáo dục." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "The ______ you practice speaking English, the more confident you will feel.",
+        options: ["much", "more", "most", "many"],
+        answer: 1,
+        explanation: "Cấu trúc so sánh kép 'The + so sánh hơn + S + V, the + so sánh hơn + S + V' -> dùng 'more'."
+      },
+      {
+        type: "mcq",
+        question: "Of all the candidates who applied for the position, Minh is by far ______.",
+        options: ["more qualified", "most qualified", "the most qualified", "as qualified"],
+        answer: 2,
+        explanation: "So sánh trong nhóm từ 3 người trở lên ('Of all the candidates') -> dùng so sánh nhất có mạo từ 'the': 'the most qualified'."
+      },
+      {
+        type: "fill",
+        question: "Today's weather is much ______ (bad) than it was yesterday morning.",
+        answer: "worse",
+        accept: ["worse"],
+        explanation: "So sánh hơn của tính từ bất quy tắc 'bad' là 'worse' (kết hợp từ nhấn mạnh 'much worse')."
+      },
+      {
+        type: "mcq",
+        question: "Learning a new musical instrument is not ______ difficult as many people think.",
+        options: ["so", "more", "most", "too"],
+        answer: 0,
+        explanation: "Trong câu so sánh không bằng phủ định có thể dùng 'not as + adj + as' hoặc 'not so + adj + as'."
+      },
+      {
+        type: "mcq",
+        question: "Due to traffic congestion, the air in big cities is getting ______ polluted.",
+        options: ["more and more", "most and most", "the more", "as much as"],
+        answer: 0,
+        explanation: "Cấu trúc 'càng ngày càng...' với tính từ dài 'polluted' là 'more and more + adj' -> 'more and more polluted'."
+      }
+    ]
+  },
+
+  {
+    id: 8,
+    shortTitle: "V-ing & To V",
+    title: "8. Danh Động Từ & Động Từ Nguyên Mẫu (Gerunds & Infinitives)",
+    level: "Trung cấp → Nâng cao",
+    subtitle: "Nhóm động từ theo sau bởi V-ing, To V và các động từ thay đổi nghĩa (remember, forget, stop, try).",
+    sections: [
+      {
+        heading: "A. Phân Loại Động Từ Đi Kèm V-ing Và To V",
+        points: [
+          {
+            name: "1. Nhóm động từ & cụm từ theo sau bởi V-ing (Gerund)",
+            formulas: {
+              aff: "enjoy, avoid, mind, finish, suggest, practice, consider, admit, deny, delay + V-ing",
+              neg: "Sau giới từ (in, on, at, about, of, without, before, after...) + V-ing",
+              que: "Cụm đặc biệt: look forward to, be used to, get used to, can't help, can't stand, spend time + V-ing"
+            },
+            usage: "Danh động từ đóng vai trò như một danh từ, thường chỉ hành động đã/đang diễn ra hoặc sở thích chung.",
+            signals: "Lưu ý 'to' trong 'look forward to' và 'be used to' là giới từ nên đi với V-ing.",
+            examples: [
+              { en: "We are looking forward to hearing from you soon.", vi: "Chúng tôi rất mong sớm nhận được hồi âm từ bạn." },
+              { en: "Would you mind closing the window? It's a bit windy.", vi: "Bạn có phiền đóng giúp cửa sổ không? Trời hơi nhiều gió." }
+            ]
+          },
+          {
+            name: "2. Nhóm động từ theo sau bởi To V (To-Infinitive)",
+            formulas: {
+              aff: "decide, plan, hope, expect, promise, agree, refuse, manage, afford, fail, learn + to V",
+              neg: "S + V + O + to V (advise, allow, encourage, remind, persuade, ask, tell, want + O + to V)",
+              que: "It is + Adj + (for O) + to V"
+            },
+            usage: "Thường chỉ mục đích hoặc hành động hướng tới tương lai.",
+            signals: "manage to V (xoay xở thành công), afford to V (đủ khả năng chi trả).",
+            examples: [
+              { en: "They finally managed to solve the complex technical issue.", vi: "Cuối cùng họ đã xoay xở giải quyết thành công sự cố kỹ thuật phức tạp." }
+            ]
+          },
+          {
+            name: "3. Các động từ thay đổi nghĩa khi đi với V-ing và To V",
+            formulas: {
+              aff: "remember / forget + to V: nhớ/quên phải làm (nhiệm vụ)  |  + V-ing: nhớ/quên đã làm (ký ức)",
+              neg: "stop + to V: dừng lại để làm việc khác  |  + V-ing: dừng hẳn việc đang làm",
+              que: "try + to V: cố gắng nỗ lực  |  + V-ing: thử làm xem kết quả thế nào"
+            },
+            usage: "Đây là bẫy ngữ pháp kinh điển phân biệt nghĩa hành động chưa làm (to V) và đã làm (V-ing).",
+            signals: "regret + to V (tiếc phải thông báo tin xấu) vs regret + V-ing (hối hận vì đã làm gì).",
+            examples: [
+              { en: "Please remember to lock the door before leaving the office.", vi: "Vui lòng nhớ khóa cửa trước khi rời văn phòng nhé." },
+              { en: "I clearly remember locking the door before I left.", vi: "Tôi nhớ rõ ràng là mình đã khóa cửa trước khi rời đi rồi." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "We are really looking forward to ______ you at the annual conference next month.",
+        options: ["meet", "meeting", "met", "be met"],
+        answer: 1,
+        explanation: "Cụm từ 'look forward to + V-ing' (mong đợi làm gì) vì 'to' ở đây là giới từ -> chọn 'meeting'."
+      },
+      {
+        type: "mcq",
+        question: "On the way home, he stopped ______ some fresh fruit at the supermarket.",
+        options: ["buying", "to buy", "buy", "bought"],
+        answer: 1,
+        explanation: "'stop + to V' nghĩa là dừng việc đang làm (đang đi về nhà) để làm một việc khác (mua hoa quả) -> 'to buy'."
+      },
+      {
+        type: "fill",
+        question: "She suggested ______ (go) to the science museum instead of staying at home.",
+        answer: "going",
+        accept: ["going"],
+        explanation: "Động từ 'suggest' đi trực tiếp với danh động từ V-ing ('suggest + V-ing') -> 'going'."
+      },
+      {
+        type: "mcq",
+        question: "Despite the heavy traffic, our team managed ______ at the airport on time.",
+        options: ["arriving", "to arrive", "arrive", "arrived"],
+        answer: 1,
+        explanation: "Cấu trúc 'manage + to V' (xoay xở làm được việc gì khó khăn) -> 'to arrive'."
+      },
+      {
+        type: "mcq",
+        question: "I will never forget ______ the sunrise from the top of Fansipan Mountain.",
+        options: ["watch", "to watch", "watching", "watched"],
+        answer: 2,
+        explanation: "'forget + V-ing' diễn tả việc không bao giờ quên một kỷ niệm/trải nghiệm đã xảy ra trong quá khứ -> 'watching'."
+      }
+    ]
+  },
+
+  {
+    id: 9,
+    shortTitle: "Hòa hợp Chủ ngữ - Động từ",
+    title: "9. Sự Hòa Hợp Chủ Ngữ - Động Từ (Subject-Verb Agreement)",
+    level: "Trung cấp → Nâng cao",
+    subtitle: "Nguyên tắc chia động từ số ít / số nhiều với các cấu trúc chủ ngữ dễ gây nhầm lẫn.",
+    sections: [
+      {
+        heading: "A. Các Quy Tắc Chia Động Từ Quan Trọng Nhất",
+        points: [
+          {
+            name: "1. Chủ ngữ luôn chia Động từ SỐ ÍT",
+            formulas: {
+              aff: "Each / Every + N(số ít) + V(số ít)  |  Either / Neither of + N(số nhiều) + V(số ít)",
+              neg: "Đại từ bất định: Everyone, Someone, Nobody, Anything, Everything + V(số ít)",
+              que: "The number of + N(số nhiều) + V(số ít)  |  V-ing / To V làm chủ ngữ + V(số ít)"
+            },
+            usage: "Lưu ý sự khác biệt giữa 'The number of' (số lượng của -> V số ít) và 'A number of' (nhiều -> V số nhiều).",
+            signals: "Tên môn học (Physics, Mathematics), bệnh tật (measles), tiền bạc, khoảng cách, thời gian luôn chia số ít.",
+            examples: [
+              { en: "The number of online learners has increased rapidly this year.", vi: "Số lượng người học trực tuyến đã tăng nhanh trong năm nay." },
+              { en: "Five hundred kilometers is a long distance to drive in one day.", vi: "Năm trăm ki-lô-mét là một quãng đường dài để lái xe trong một ngày." }
+            ]
+          },
+          {
+            name: "2. Chủ ngữ luôn chia Động từ SỐ NHIỀU",
+            formulas: {
+              aff: "A number of + N(số nhiều) + V(số nhiều)",
+              neg: "The + Adj (chỉ nhóm người: the rich, the poor, the elderly, the injured) + V(số nhiều)",
+              que: "Both A and B + V(số nhiều)  |  Danh từ luôn số nhiều: police, people, cattle, children"
+            },
+            usage: "'The + tính từ' đại diện cho một tập thể người trong xã hội nên luôn chia động từ số nhiều.",
+            signals: "A number of + N(nhiều) + V(nhiều).",
+            examples: [
+              { en: "A number of students are participating in the English debate contest.", vi: "Nhiều học sinh đang tham gia cuộc thi tranh biện tiếng Anh." },
+              { en: "The elderly deserve respect and dedicated care from society.", vi: "Người cao tuổi xứng đáng nhận được sự kính trọng và chăm sóc tận tình từ xã hội." }
+            ]
+          },
+          {
+            name: "3. Quy tắc chia theo Chủ ngữ GẦN NHẤT hoặc ĐẦU TIÊN",
+            formulas: {
+              aff: "Chia theo S2 (gần động từ nhất): Either S1 or S2 / Neither S1 nor S2 / Not only S1 but also S2 + V(theo S2)",
+              neg: "Chia theo S1 (đứng đầu): S1 + as well as / along with / together with / accompanied by + S2 + V(theo S1)",
+              que: "None of / Most of / Half of / All of + N -> chia theo danh từ N đứng sau 'of'"
+            },
+            usage: "Cần xác định chính xác đâu là chủ ngữ chính của câu trước khi chia động từ.",
+            signals: "with / as well as chỉ là cụm bổ sung phụ, không làm thay đổi số của S1.",
+            examples: [
+              { en: "Neither the teacher nor the students were aware of the schedule change.", vi: "Cả giáo viên lẫn các học sinh đều không hay biết về việc thay đổi lịch học." },
+              { en: "The manager, along with his assistants, is attending the seminar.", vi: "Người quản lý cùng với các trợ lý của ông ấy đang tham dự buổi hội thảo." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "The number of electric vehicles on the streets ______ dramatically over the past few years.",
+        options: ["have risen", "has risen", "are rising", "were risen"],
+        answer: 1,
+        explanation: "Cấu trúc 'The number of + danh từ số nhiều' mang nghĩa 'Số lượng của...' nên động từ luôn chia ở số ít -> 'has risen'."
+      },
+      {
+        type: "mcq",
+        question: "Neither my parents nor my younger brother ______ been to Australia before.",
+        options: ["have", "has", "are", "were"],
+        answer: 1,
+        explanation: "Với cấu trúc 'Neither S1 nor S2', động từ chia theo chủ ngữ gần nhất là S2 ('my younger brother' - số ít) -> dùng 'has'."
+      },
+      {
+        type: "fill",
+        question: "The director, together with two senior engineers, ______ (be) inspecting the factory right now.",
+        answer: "is",
+        accept: ["is"],
+        explanation: "Với cụm 'S1 + together with + S2', động từ chia theo chủ ngữ đầu tiên S1 ('The director' - số ít) -> 'is'."
+      },
+      {
+        type: "mcq",
+        question: "A large number of volunteers ______ helping clean up the local beach this weekend.",
+        options: ["is", "are", "was", "has been"],
+        answer: 1,
+        explanation: "Cấu trúc 'A number of + danh từ số nhiều' mang nghĩa 'Nhiều...' nên động từ chia ở số nhiều -> 'are'."
+      },
+      {
+        type: "mcq",
+        question: "Physics ______ one of my favorite subjects when I was in high school.",
+        options: ["was", "were", "are", "have been"],
+        answer: 0,
+        explanation: "Tên các môn học có đuôi '-s' như Physics, Mathematics, Economics luôn được coi là danh từ số ít -> chia 'was'."
+      }
+    ]
+  },
+
+  {
+    id: 10,
+    shortTitle: "Giới từ & Liên từ",
+    title: "10. Giới Từ & Liên Từ Thông Dụng (Prepositions & Conjunctions)",
+    level: "Cơ bản → Nâng cao",
+    subtitle: "Giới từ chỉ thời gian, nơi chốn (in/on/at), cụm giới từ cố định và cặp liên từ chỉ nguyên nhân – nhượng bộ.",
+    sections: [
+      {
+        heading: "A. Giới Từ & Liên Từ Cốt Lõi Trong Giao Tiếp & Bài Thi",
+        points: [
+          {
+            name: "1. Giới từ chỉ Thời gian & Nơi chốn: IN – ON – AT",
+            formulas: {
+              aff: "AT: giờ giấc (at 7 a.m.), dịp lễ (at Tet), điểm cụ thể (at the bus stop, at home)",
+              neg: "ON: thứ/ngày (on Monday, on May 1st), bề mặt (on the table), phương tiện công cộng (on the bus)",
+              que: "IN: tháng/năm/mùa/thế kỷ (in 2026, in summer), không gian bao quanh (in Hanoi, in a box)"
+            },
+            usage: "Quy tắc tháp ngược: AT (điểm nhỏ cụ thể) → ON (ngày, bề mặt) → IN (khoảng thời gian dài, không gian lớn).",
+            signals: "Lưu ý ngoại lệ: in the morning/afternoon/evening, nhưng at night / at noon / at midnight.",
+            examples: [
+              { en: "Our flight departs at 8:30 a.m. on Friday morning.", vi: "Chuyến bay của chúng tôi khởi hành lúc 8:30 sáng thứ Sáu." }
+            ]
+          },
+          {
+            name: "2. Các cụm Tính từ + Giới từ thường gặp",
+            formulas: {
+              aff: "interested in / keen on / fond of (thích)  |  good/bad at (giỏi/kém về)",
+              neg: "famous for (nổi tiếng về)  |  responsible for (chịu trách nhiệm về)",
+              que: "different from (khác với)  |  similar to (tương tự)  |  afraid/proud/aware of"
+            },
+            usage: "Cần ghi nhớ trọn cụm tính từ đi kèm giới từ chuẩn xác.",
+            signals: "Sau giới từ luôn là Danh từ hoặc V-ing.",
+            examples: [
+              { en: "Vietnam is famous for its rich culinary culture and friendly people.", vi: "Việt Nam nổi tiếng với nền văn hóa ẩm thực phong phú và con người thân thiện." }
+            ]
+          },
+          {
+            name: "3. Phân biệt Liên từ Chỉ Nguyên nhân & Nhượng bộ",
+            formulas: {
+              aff: "Nguyên nhân: Because / Since / As + S + V   ↔   Because of / Due to + N / V-ing",
+              neg: "Nhượng bộ: Although / Though / Even though + S + V   ↔   Despite / In spite of + N / V-ing",
+              que: "Tương phản: However (tuy nhiên, đứng đầu/giữa câu có dấu phẩy) | But (nhưng)"
+            },
+            usage: "Phân biệt dựa vào cấu trúc phía sau: nếu là một Mệnh đề (S + V) dùng Because / Although; nếu là Cụm danh từ hoặc V-ing dùng Because of / Despite.",
+            signals: "Không bao giờ dùng 'Although ... but ...' trong cùng một câu.",
+            examples: [
+              { en: "Although it rained heavily, they still went to the outdoor concert.", vi: "Mặc dù trời mưa to, họ vẫn đi xem buổi hòa nhạc ngoài trời." },
+              { en: "Despite the heavy rain, they still went to the outdoor concert.", vi: "Bất chấp cơn mưa to, họ vẫn đi xem buổi hòa nhạc ngoài trời." }
+            ]
+          }
+        ]
+      }
+    ],
+    quizzes: [
+      {
+        type: "mcq",
+        question: "______ the heavy traffic jam, we arrived at the conference hall ten minutes early.",
+        options: ["Although", "Because", "Despite", "However"],
+        answer: 2,
+        explanation: "Phía sau chỗ trống là cụm danh từ 'the heavy traffic jam' (không có động từ chia thì) và hai vế mang nghĩa tương phản -> dùng giới từ 'Despite'."
+      },
+      {
+        type: "mcq",
+        question: "The outdoor festival had to be postponed ______ the storm was approaching the coast.",
+        options: ["because of", "due to", "because", "despite"],
+        answer: 2,
+        explanation: "Phía sau chỗ trống là một mệnh đề hoàn chỉnh ('the storm was approaching...') chỉ nguyên nhân -> dùng liên từ 'because'."
+      },
+      {
+        type: "fill",
+        question: "My younger sister is very keen ______ (preposition) learning foreign languages and painting.",
+        answer: "on",
+        accept: ["on"],
+        explanation: "Cụm tính từ cố định: 'be keen on + V-ing/N' nghĩa là yêu thích, say mê điều gì -> điền 'on'."
+      },
+      {
+        type: "mcq",
+        question: "The meeting is scheduled to start ______ 9:00 a.m. ______ Monday, October 12th.",
+        options: ["in / on", "at / on", "on / in", "at / in"],
+        answer: 1,
+        explanation: "Trước giờ cụ thể (9:00 a.m.) dùng 'at'; trước thứ và ngày cụ thể (Monday, October 12th) dùng 'on' -> 'at / on'."
+      },
+      {
+        type: "mcq",
+        question: "Public transportation in this city is very convenient; ______, many people still prefer private motorbikes.",
+        options: ["although", "because", "however", "despite"],
+        answer: 2,
+        explanation: "Đứng sau dấu chấm phẩy và trước dấu phẩy để nối hai mệnh đề độc lập mang nghĩa tương phản -> dùng trạng từ liên kết 'however'."
+      }
+    ]
+  }
+];
+
+// ============================================================================
+// 2. HỆ THỐNG ÂM THANH PHẢN HỒI (WEB AUDIO API - KHÔNG CẦN FILE NGOÀI)
+// ============================================================================
+let audioCtx = null;
+let sfxEnabled = true;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) audioCtx = new AudioContextClass();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playSoundCorrect() {
+  if (!sfxEnabled) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5
+  notes.forEach((freq, idx) => {
+    const t = now + idx * 0.065;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.24);
+  });
+}
+
+function playSoundWrong() {
+  if (!sfxEnabled) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [260, 195];
+  notes.forEach((freq, idx) => {
+    const t = now + idx * 0.11;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.25);
+  });
+}
+
+function playSoundFanfare(isHighScore) {
+  if (!sfxEnabled) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const seq = isHighScore
+    ? [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]
+    : [392.00, 440.00, 493.88, 523.25];
+  seq.forEach((freq, idx) => {
+    const t = now + idx * 0.12;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = idx === seq.length - 1 ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.36);
+  });
+}
+
+// ============================================================================
+// 3. HỆ THỐNG PHÁT ÂM ANH-MỸ / ANH-ANH & GIỌNG ĐỌC TIẾNG VIỆT (WEB SPEECH API)
+// ============================================================================
+let selectedAccent = "en-US";
+let speechRate = 1.0;
+let cachedVoices = [];
+let lastVietnameseMessage = "Chào mừng bạn đến với ứng dụng Ngữ pháp và Bài tập Tiếng Anh! Hãy chọn chuyên đề để bắt đầu học tập nhé.";
+
+function loadVoicesList() {
+  if (!("speechSynthesis" in window)) return [];
+  try {
+    const list = window.speechSynthesis.getVoices();
+    if (Array.isArray(list) && list.length > 0) cachedVoices = list;
+  } catch (e) {}
+  return cachedVoices;
+}
+
+if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+  window.speechSynthesis.addEventListener("voiceschanged", loadVoicesList);
+}
+
+function speakEnglish(text, btnElement = null) {
+  if (!("speechSynthesis" in window)) {
+    updateVoiceBanner("Trình duyệt của bạn chưa hỗ trợ đọc giọng nói tự động.");
+    return;
+  }
+  const cleanText = String(text || "").replace(/→/g, ".").replace(/\s+/g, " ").trim();
+  if (!cleanText) return;
+
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    utter.lang = selectedAccent;
+    utter.rate = speechRate;
+    utter.pitch = 1.0;
+
+    const voices = loadVoicesList();
+    const exactVoice =
+      voices.find(v => v.lang.toLowerCase() === selectedAccent.toLowerCase()) ||
+      voices.find(v => v.lang.toLowerCase().startsWith(selectedAccent.toLowerCase().slice(0, 2)));
+    if (exactVoice) utter.voice = exactVoice;
+
+    if (btnElement) {
+      btnElement.classList.add("ring-2", "ring-indigo-400", "bg-indigo-100");
+      utter.onend = () => btnElement.classList.remove("ring-2", "ring-indigo-400", "bg-indigo-100");
+      utter.onerror = () => btnElement.classList.remove("ring-2", "ring-indigo-400", "bg-indigo-100");
+    }
+
+    window.speechSynthesis.speak(utter);
+  } catch (err) {}
+}
+
+function speakVietnamese(text) {
+  const clean = String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return;
+  lastVietnameseMessage = clean;
+  updateVoiceBanner(clean);
+
+  if (!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "vi-VN";
+    utter.rate = 1.0;
+    utter.pitch = 1.03;
+
+    const voices = loadVoicesList();
+    const viVoice =
+      voices.find(v => /vi[-_]?VN/i.test(v.lang)) ||
+      voices.find(v => /^vi/i.test(v.lang));
+    if (viVoice) {
+      utter.voice = viVoice;
+      utter.lang = viVoice.lang;
+    }
+    window.speechSynthesis.speak(utter);
+  } catch (err) {}
+}
+
+function updateVoiceBanner(msg) {
+  const el = document.getElementById("voiceStatusMessage");
+  if (el) el.textContent = msg;
+}
+
+// ============================================================================
+// 4. HIỆU ỨNG PHÁO HOA CHÚC MỪNG KHI ĐẠT ĐIỂM CAO (>= 80%)
+// ============================================================================
+const fwCanvas = document.getElementById("fwCanvas");
+const fwCtx = fwCanvas.getContext("2d");
+let fireworks = [];
+let fireworkDuration = 0;
+let fireworkSpawnTimer = 0;
+
+function resizeFwCanvas() {
+  fwCanvas.width = window.innerWidth;
+  fwCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeFwCanvas);
+resizeFwCanvas();
+
+function launchFireworkBurst(x, y) {
+  const palette = ["#facc15", "#f43f5e", "#38bdf8", "#4ade80", "#a855f7", "#fb923c"];
+  const color = palette[Math.floor(Math.random() * palette.length)];
+  const count = 48;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+    const speed = 130 + Math.random() * 240;
+    const life = 1.0 + Math.random() * 0.6;
+    fireworks.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life, maxLife: life,
+      color,
+      size: 3.5 + Math.random() * 2.8
+    });
+  }
+}
+
+function triggerCelebrationFireworks() {
+  fireworkDuration = 4.5;
+  fireworkSpawnTimer = 0.25;
+  launchFireworkBurst(window.innerWidth * 0.28, window.innerHeight * 0.3);
+  launchFireworkBurst(window.innerWidth * 0.72, window.innerHeight * 0.28);
+}
+
+let lastFrameTime = 0;
+function fireworksLoop(ts) {
+  if (!lastFrameTime) lastFrameTime = ts;
+  const dt = Math.min(0.05, (ts - lastFrameTime) / 1000);
+  lastFrameTime = ts;
+
+  if (fireworkDuration > 0) {
+    fireworkDuration = Math.max(0, fireworkDuration - dt);
+    fireworkSpawnTimer += dt;
+    if (fireworkSpawnTimer >= 0.32) {
+      fireworkSpawnTimer = 0;
+      launchFireworkBurst(
+        window.innerWidth * (0.18 + Math.random() * 0.64),
+        window.innerHeight * (0.16 + Math.random() * 0.35)
+      );
+    }
+  }
+
+  fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+  if (fireworks.length > 0) {
+    fwCtx.save();
+    fwCtx.globalCompositeOperation = "lighter";
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const p = fireworks[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 155 * dt;
+      p.vx *= 0.985;
+      p.life -= dt;
+      if (p.life <= 0) {
+        fireworks.splice(i, 1);
+        continue;
+      }
+      fwCtx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      fwCtx.fillStyle = p.color;
+      fwCtx.shadowColor = p.color;
+      fwCtx.shadowBlur = 10;
+      fwCtx.beginPath();
+      fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fwCtx.fill();
+    }
+    fwCtx.restore();
+  }
+  requestAnimationFrame(fireworksLoop);
+}
+requestAnimationFrame(fireworksLoop);
+
+// ============================================================================
+// 5. QUẢN LÝ TRẠNG THÁI & LƯU TIẾN ĐỘ TỰ ĐỘNG (LOCALSTORAGE)
+// ============================================================================
+const STORAGE_KEY = "vn_english_grammar_mastery_v1";
+
+let appState = {
+  activeTopicId: 1,
+  activeTab: "theory", // 'theory' | 'practice'
+  progress: {},        // { [topicId]: { bestScore: number, total: number, completed: boolean } }
+  topicAnswers: {},    // { [topicId]: { [qIdx]: { userAns: any, submitted: boolean, isCorrect: boolean } } }
+  reviewWrongOnly: false
+};
+
+let examState = {
+  active: false,
+  questions: [],
+  userAnswers: {},
+  submitted: false,
+  reviewWrongOnly: false,
+  totalSeconds: 600,
+  remainingSeconds: 600,
+  timerInterval: null
+};
+
+function loadProgressFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        appState.progress = parsed.progress || {};
+      }
+    }
+  } catch (e) {}
+}
+
+function saveProgressToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      progress: appState.progress
+    }));
+  } catch (e) {}
+}
+
+function normalizeTextAnswer(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function checkQuestionAnswer(q, rawUserAns) {
+  if (q.type === "mcq") {
+    return Number(rawUserAns) === Number(q.answer);
+  }
+  const cleanUser = normalizeTextAnswer(rawUserAns);
+  if (!cleanUser) return false;
+  const acceptedList = Array.isArray(q.accept) ? q.accept : [q.answer];
+  return acceptedList.some(acc => normalizeTextAnswer(acc) === cleanUser);
+}
+
+// ============================================================================
+// 6. HIỂN THỊ DANH SÁCH CHUYÊN ĐỀ, LÝ THUYẾT & BÀI TẬP
+// ============================================================================
+function updateProgressUI() {
+  let completedCount = 0;
+  let totalCorrectBest = 0;
+
+  GRAMMAR_TOPICS.forEach(t => {
+    const rec = appState.progress[t.id];
+    if (rec) {
+      totalCorrectBest += rec.bestScore || 0;
+      if (rec.completed) completedCount++;
+    }
+  });
+
+  const percent = Math.round((completedCount / GRAMMAR_TOPICS.length) * 100);
+  document.getElementById("progressSummaryText").textContent = `${completedCount} / ${GRAMMAR_TOPICS.length} chuyên đề đạt chuẩn`;
+  document.getElementById("progressPercentText").textContent = `${percent}%`;
+  document.getElementById("overallProgressBar").style.width = `${percent}%`;
+  document.getElementById("totalSolvedText").textContent = `Tổng câu đúng tốt nhất: ${totalCorrectBest} câu`;
+  document.getElementById("overallProgressBadgeMobile").textContent = `Tiến độ: ${percent}%`;
+}
+
+function renderTopicSidebar() {
+  const nav = document.getElementById("topicNavList");
+  nav.innerHTML = "";
+
+  GRAMMAR_TOPICS.forEach(topic => {
+    const isSelected = !examState.active && appState.activeTopicId === topic.id;
+    const rec = appState.progress[topic.id];
+    const isCompleted = rec && rec.completed;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition ${
+      isSelected
+        ? "bg-indigo-600 text-white shadow-md font-bold"
+        : "hover:bg-slate-100 text-slate-700 font-medium"
+    }`;
+
+    btn.innerHTML = `
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 ${
+          isSelected
+            ? "bg-white/20 text-white"
+            : isCompleted
+            ? "bg-emerald-100 text-emerald-700"
+            : "bg-slate-100 text-slate-600"
+        }">${topic.id}</span>
+        <span class="truncate text-xs sm:text-sm">${topic.shortTitle}</span>
+      </div>
+      <div class="flex-shrink-0 text-xs font-bold">
+        ${
+          isCompleted
+            ? `<span class="${isSelected ? "text-amber-200" : "text-emerald-600"}">✓ ${rec.bestScore}/${rec.total}</span>`
+            : rec
+            ? `<span class="${isSelected ? "text-indigo-200" : "text-slate-400"}">${rec.bestScore}/${rec.total}</span>`
+            : ""
+        }
+      </div>
+    `;
+
+    btn.addEventListener("click", () => {
+      if (examState.active) {
+        stopExamTimer();
+        examState.active = false;
+      }
+      appState.activeTopicId = topic.id;
+      appState.reviewWrongOnly = false;
+      closeMobileSidebar();
+      renderAll();
+    });
+
+    nav.appendChild(btn);
+  });
+}
+
+function renderTheorySection(topic) {
+  const container = document.getElementById("theorySection");
+  container.innerHTML = "";
+
+  topic.sections.forEach(sec => {
+    const secCard = document.createElement("div");
+    secCard.className = "bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5";
+
+    let pointsHtml = "";
+    sec.points.forEach((pt, pIdx) => {
+      const examplesHtml = pt.examples.map((ex, eIdx) => {
+        const safeEn = ex.en.replace(/"/g, "&quot;");
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <p class="text-sm font-semibold text-slate-900 leading-snug">${ex.en}</p>
+              <p class="text-xs sm:text-sm text-slate-600">${ex.vi}</p>
+            </div>
+            <button type="button" data-speak="${safeEn}" class="speak-en-btn flex-shrink-0 p-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-600 border border-slate-200 shadow-sm transition" title="Nghe phát âm tiếng Anh">
+              🔊
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      pointsHtml += `
+        <div class="${pIdx > 0 ? "pt-5 border-t border-slate-100" : ""} space-y-3">
+          <h4 class="text-base sm:text-lg font-extrabold text-indigo-900">${pt.name}</h4>
+
+          <!-- Khung công thức -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200">
+              <div class="text-[11px] font-extrabold uppercase text-emerald-700 mb-1">➕ Khẳng định / Cấu trúc 1</div>
+              <div class="formula-box text-xs sm:text-sm font-bold text-slate-800 break-words">${pt.formulas.aff}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-200">
+              <div class="text-[11px] font-extrabold uppercase text-rose-700 mb-1">➖ Phủ định / Lưu ý</div>
+              <div class="formula-box text-xs sm:text-sm font-bold text-slate-800 break-words">${pt.formulas.neg}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200">
+              <div class="text-[11px] font-extrabold uppercase text-sky-700 mb-1">❓ Nghi vấn / Mở rộng</div>
+              <div class="formula-box text-xs sm:text-sm font-bold text-slate-800 break-words">${pt.formulas.que}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200/70">
+              <span class="font-extrabold text-amber-800">📌 Cách dùng:</span>
+              <span class="text-slate-700">${pt.usage}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-purple-50/60 border border-purple-200/70">
+              <span class="font-extrabold text-purple-800">🔎 Dấu hiệu / Ghi nhớ:</span>
+              <span class="text-slate-700">${pt.signals}</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Ví dụ minh họa song ngữ (Bấm loa để nghe):</div>
+            ${examplesHtml}
+          </div>
+        </div>
+      `;
+    });
+
+    secCard.innerHTML = `
+      <div class="pb-3 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-800">${sec.heading}</h3>
+      </div>
+      ${pointsHtml}
+    `;
+    container.appendChild(secCard);
+  });
+
+  // Nút chuyển nhanh sang làm bài tập của chuyên đề
+  const ctaDiv = document.createElement("div");
+  ctaDiv.className = "bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-5 text-white flex flex-wrap items-center justify-between gap-4 shadow-md";
+  ctaDiv.innerHTML = `
+    <div>
+      <div class="font-extrabold text-base sm:text-lg">Sẵn sàng kiểm tra kiến thức chuyên đề này?</div>
+      <div class="text-xs sm:text-sm text-indigo-100">Làm ngay ${topic.quizzes.length} câu hỏi thực hành có chấm điểm tự động và giải thích từng câu.</div>
+    </div>
+    <button type="button" id="goPracticeFromTheoryBtn" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm shadow transition">
+      ✍️ Bắt đầu làm bài tập →
+    </button>
+  `;
+  container.appendChild(ctaDiv);
+
+  container.querySelectorAll(".speak-en-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      speakEnglish(btn.getAttribute("data-speak"), btn);
+    });
+  });
+
+  document.getElementById("goPracticeFromTheoryBtn").addEventListener("click", () => {
+    appState.activeTab = "practice";
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+function renderPracticeSection(topic) {
+  const container = document.getElementById("practiceSection");
+  container.innerHTML = "";
+
+  if (!appState.topicAnswers[topic.id]) {
+    appState.topicAnswers[topic.id] = {};
+  }
+  const ansMap = appState.topicAnswers[topic.id];
+  const quizzes = topic.quizzes;
+
+  // Thống kê nhanh của bài tập chuyên đề
+  let submittedCount = 0;
+  let correctCount = 0;
+  quizzes.forEach((q, idx) => {
+    if (ansMap[idx] && ansMap[idx].submitted) {
+      submittedCount++;
+      if (ansMap[idx].isCorrect) correctCount++;
+    }
+  });
+
+  // Thanh điều khiển bài tập (Lọc câu sai, Nộp toàn bộ, Làm lại)
+  const toolbar = document.createElement("div");
+  toolbar.className = "bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3";
+  toolbar.innerHTML = `
+    <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+      <span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold">
+        Đã chấm: ${submittedCount}/${quizzes.length} câu
+      </span>
+      <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold">
+        Đúng: ${correctCount}/${quizzes.length} câu
+      </span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" id="toggleWrongFilterBtn" class="px-3 py-2 rounded-xl text-xs font-bold border transition ${
+        appState.reviewWrongOnly
+          ? "bg-rose-600 text-white border-rose-600"
+          : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200"
+      }">
+        ${appState.reviewWrongOnly ? "👁️ Hiện tất cả câu hỏi" : "🔍 Xem lại câu làm sai"}
+      </button>
+      <button type="button" id="checkAllTopicBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+        ✅ Chấm điểm tất cả
+      </button>
+      <button type="button" id="resetTopicQuizBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition">
+        🔄 Làm lại bài
+      </button>
+    </div>
+  `;
+  container.appendChild(toolbar);
+
+  let renderedAny = false;
+
+  quizzes.forEach((q, idx) => {
+    const state = ansMap[idx] || { userAns: q.type === "mcq" ? null : "", submitted: false, isCorrect: false };
+    if (appState.reviewWrongOnly && (!state.submitted || state.isCorrect)) {
+      return;
+    }
+    renderedAny = true;
+
+    const qCard = document.createElement("div");
+    qCard.className = `bg-white rounded-2xl border-2 p-4 sm:p-5 shadow-sm transition ${
+      state.submitted
+        ? state.isCorrect
+          ? "border-emerald-400 bg-emerald-50/20"
+          : "border-rose-400 bg-rose-50/20"
+        : "border-slate-200"
+    }`;
+
+    const badgeType = q.type === "mcq" ? "Trắc nghiệm A/B/C/D" : "Điền từ vào chỗ trống";
+    const statusChip = state.submitted
+      ? state.isCorrect
+        ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">✓ Chính xác</span>`
+        : `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">✕ Chưa đúng</span>`
+      : `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">${badgeType}</span>`;
+
+    let bodyInputHtml = "";
+    if (q.type === "mcq") {
+      const letters = ["A", "B", "C", "D"];
+      bodyInputHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+        ${q.options.map((opt, optIdx) => {
+          const isChosen = state.userAns === optIdx;
+          const isRightOpt = q.answer === optIdx;
+          let btnStyle = "border-slate-200 bg-slate-50 hover:bg-indigo-50/60 text-slate-800";
+
+          if (state.submitted) {
+            if (isRightOpt) {
+              btnStyle = "border-emerald-500 bg-emerald-100 text-emerald-950 font-bold";
+            } else if (isChosen && !isRightOpt) {
+              btnStyle = "border-rose-500 bg-rose-100 text-rose-950 font-bold";
+            } else {
+              btnStyle = "border-slate-200 bg-white text-slate-500 opacity-75";
+            }
+          } else if (isChosen) {
+            btnStyle = "border-indigo-600 bg-indigo-50 text-indigo-900 font-bold";
+          }
+
+          return `
+            <button type="button" data-qidx="${idx}" data-opt="${optIdx}" class="topic-mcq-btn text-left p-3 rounded-xl border-2 text-sm flex items-center gap-3 transition ${btnStyle}">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 ${
+                state.submitted && isRightOpt
+                  ? "bg-emerald-600 text-white"
+                  : state.submitted && isChosen && !isRightOpt
+                  ? "bg-rose-600 text-white"
+                  : "bg-white border border-slate-300 text-slate-700"
+              }">${letters[optIdx]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>`;
+    } else {
+      bodyInputHtml = `
+        <div class="mt-3 flex flex-wrap items-center gap-2.5">
+          <input type="text" data-qidx="${idx}" value="${String(state.userAns || "").replace(/"/g, "&quot;")}"
+            placeholder="Nhập đáp án tiếng Anh của bạn..."
+            ${state.submitted ? "disabled" : ""}
+            class="topic-fill-input flex-1 min-w-[220px] px-4 py-2.5 rounded-xl border-2 text-sm font-semibold outline-none transition ${
+              state.submitted
+                ? state.isCorrect
+                  ? "border-emerald-500 bg-emerald-50 text-emerald-900"
+                  : "border-rose-500 bg-rose-50 text-rose-900"
+                : "border-slate-300 focus:border-indigo-600 bg-white"
+            }">
+          <button type="button" data-qidx="${idx}" class="topic-fill-check-btn px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            Kiểm tra
+          </button>
+        </div>
+      `;
+    }
+
+    // Hộp Đáp án đúng & Giải thích chi tiết sau khi chấm
+    let feedbackHtml = "";
+    if (state.submitted) {
+      const correctDisplay = q.type === "mcq"
+        ? `${["A", "B", "C", "D"][q.answer]}. ${q.options[q.answer]}`
+        : q.answer;
+      const completedSentence = q.type === "mcq"
+        ? q.question.replace("______", q.options[q.answer])
+        : q.question.replace(/______\s*\([^)]*\)/, q.answer).replace("______", q.answer);
+
+      feedbackHtml = `
+        <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-emerald-700">✅ Đáp án đúng: <span class="underline">${correctDisplay}</span></div>
+            <button type="button" data-speak="${completedSentence.replace(/"/g, "&quot;")}" class="speak-en-quiz-btn px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-200 text-xs font-bold transition">
+              🔊 Đọc câu hoàn chỉnh
+            </button>
+          </div>
+          <div class="text-slate-700 leading-relaxed"><span class="font-bold text-indigo-700">💡 Giải thích:</span> ${q.explanation}</div>
+        </div>
+      `;
+    }
+
+    qCard.innerHTML = `
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-extrabold text-indigo-600 uppercase">Câu ${idx + 1} / ${quizzes.length}</span>
+        ${statusChip}
+      </div>
+      <p class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">${q.question}</p>
+      ${bodyInputHtml}
+      ${feedbackHtml}
+    `;
+
+    container.appendChild(qCard);
+  });
+
+  if (!renderedAny && appState.reviewWrongOnly) {
+    const emptyWrong = document.createElement("div");
+    emptyWrong.className = "bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2";
+    emptyWrong.innerHTML = `
+      <div class="text-3xl">🎉</div>
+      <div class="font-extrabold text-slate-800">Không có câu làm sai nào trong mục hiển thị!</div>
+      <p class="text-xs sm:text-sm text-slate-500">Bạn có thể bấm "Hiện tất cả câu hỏi" để xem toàn bộ bài tập.</p>
+    `;
+    container.appendChild(emptyWrong);
+  }
+
+  // Gắn sự kiện tương tác cho các câu hỏi chuyên đề
+  container.querySelectorAll(".topic-mcq-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qIdx = Number(btn.getAttribute("data-qidx"));
+      const optIdx = Number(btn.getAttribute("data-opt"));
+      const q = quizzes[qIdx];
+      const isCorrect = checkQuestionAnswer(q, optIdx);
+      ansMap[qIdx] = { userAns: optIdx, submitted: true, isCorrect };
+      if (isCorrect) playSoundCorrect();
+      else playSoundWrong();
+      evaluateTopicCompletion(topic);
+      renderPracticeSection(topic);
+      renderTopicSidebar();
+      updateProgressUI();
+    });
+  });
+
+  container.querySelectorAll(".topic-fill-input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const qIdx = Number(inp.getAttribute("data-qidx"));
+      if (!ansMap[qIdx]) ansMap[qIdx] = { userAns: "", submitted: false, isCorrect: false };
+      ansMap[qIdx].userAns = inp.value;
+    });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const qIdx = Number(inp.getAttribute("data-qidx"));
+        submitTopicFillQuestion(topic, qIdx, inp.value);
+      }
+    });
+  });
+
+  container.querySelectorAll(".topic-fill-check-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qIdx = Number(btn.getAttribute("data-qidx"));
+      const inp = container.querySelector(`.topic-fill-input[data-qidx="${qIdx}"]`);
+      submitTopicFillQuestion(topic, qIdx, inp ? inp.value : "");
+    });
+  });
+
+  container.querySelectorAll(".speak-en-quiz-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      speakEnglish(btn.getAttribute("data-speak"), btn);
+    });
+  });
+
+  document.getElementById("toggleWrongFilterBtn").addEventListener("click", () => {
+    appState.reviewWrongOnly = !appState.reviewWrongOnly;
+    renderPracticeSection(topic);
+  });
+
+  document.getElementById("checkAllTopicBtn").addEventListener("click", () => {
+    let anyNewlyChecked = false;
+    quizzes.forEach((q, idx) => {
+      const st = ansMap[idx];
+      if (!st || !st.submitted) {
+        const val = st ? st.userAns : (q.type === "mcq" ? null : "");
+        const isCorrect = checkQuestionAnswer(q, val);
+        ansMap[idx] = { userAns: val, submitted: true, isCorrect };
+        anyNewlyChecked = true;
+      }
+    });
+    const finalStats = evaluateTopicCompletion(topic, true);
+    renderPracticeSection(topic);
+    renderTopicSidebar();
+    updateProgressUI();
+    if (anyNewlyChecked) {
+      announceScoreResult(finalStats.correct, quizzes.length, `chuyên đề ${topic.shortTitle}`);
+    }
+  });
+
+  document.getElementById("resetTopicQuizBtn").addEventListener("click", () => {
+    appState.topicAnswers[topic.id] = {};
+    appState.reviewWrongOnly = false;
+    renderPracticeSection(topic);
+  });
+}
+
+function submitTopicFillQuestion(topic, qIdx, val) {
+  const q = topic.quizzes[qIdx];
+  const isCorrect = checkQuestionAnswer(q, val);
+  appState.topicAnswers[topic.id][qIdx] = { userAns: val, submitted: true, isCorrect };
+  if (isCorrect) playSoundCorrect();
+  else playSoundWrong();
+  evaluateTopicCompletion(topic);
+  renderPracticeSection(topic);
+  renderTopicSidebar();
+  updateProgressUI();
+}
+
+function evaluateTopicCompletion(topic, forceAnnounce = false) {
+  const ansMap = appState.topicAnswers[topic.id] || {};
+  const total = topic.quizzes.length;
+  let submitted = 0;
+  let correct = 0;
+  topic.quizzes.forEach((q, idx) => {
+    if (ansMap[idx] && ansMap[idx].submitted) {
+      submitted++;
+      if (ansMap[idx].isCorrect) correct++;
+    }
+  });
+
+  const prev = appState.progress[topic.id] || { bestScore: 0, total, completed: false };
+  const newBest = Math.max(prev.bestScore, correct);
+  const passed = (newBest / total) >= 0.8;
+
+  appState.progress[topic.id] = {
+    bestScore: newBest,
+    total,
+    completed: prev.completed || passed
+  };
+  saveProgressToStorage();
+
+  if (!forceAnnounce && submitted === total && total > 0) {
+    announceScoreResult(correct, total, `chuyên đề ${topic.shortTitle}`);
+  }
+  return { submitted, correct, total };
+}
+
+function announceScoreResult(correct, total, contextLabel) {
+  const pct = Math.round((correct / total) * 100);
+  if (pct >= 80) {
+    triggerCelebrationFireworks();
+    playSoundFanfare(true);
+    speakVietnamese(`Chúc mừng xuất sắc! Bạn đạt ${correct} trên ${total} câu, tương đương ${pct} phần trăm ở ${contextLabel}! Tiếp tục phát huy phong độ tuyệt vời này nhé!`);
+  } else {
+    playSoundFanfare(false);
+    speakVietnamese(`Bạn đã hoàn thành ${contextLabel} với kết quả ${correct} trên ${total} câu, đạt ${pct} phần trăm. Hãy xem lại phần giải thích chi tiết các câu chưa đúng để nắm vững kiến thức hơn nhé!`);
+  }
+}
+
+// ============================================================================
+// 7. CHẾ ĐỘ THI TỔNG HỢP NGẪU NHIÊN (15 HOẶC 30 CÂU CÓ BẤM GIỜ)
+// ============================================================================
+function buildRandomExamQuestions(count) {
+  const pool = [];
+  GRAMMAR_TOPICS.forEach(t => {
+    t.quizzes.forEach(q => {
+      pool.push({
+        ...q,
+        topicTitle: t.shortTitle
+      });
+    });
+  });
+
+  // Trộn ngẫu nhiên Fisher-Yates
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, Math.min(count, pool.length));
+}
+
+function stopExamTimer() {
+  if (examState.timerInterval) {
+    clearInterval(examState.timerInterval);
+    examState.timerInterval = null;
+  }
+}
+
+function formatSecondsMMSS(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function startComprehensiveExam(questionCount) {
+  stopExamTimer();
+  const questions = buildRandomExamQuestions(questionCount);
+  const durationSec = questionCount === 30 ? 20 * 60 : 10 * 60;
+
+  examState = {
+    active: true,
+    questions,
+    userAnswers: {},
+    submitted: false,
+    reviewWrongOnly: false,
+    totalSeconds: durationSec,
+    remainingSeconds: durationSec,
+    timerInterval: null
+  };
+
+  renderAll();
+  speakVietnamese(`Bắt đầu bài thi tổng hợp ${questions.length} câu hỏi trong thời gian ${questionCount === 30 ? "20" : "10"} phút. Chúc bạn làm bài thật tốt!`);
+
+  examState.timerInterval = setInterval(() => {
+    if (!examState.active || examState.submitted) {
+      stopExamTimer();
+      return;
+    }
+    examState.remainingSeconds--;
+    const timerEl = document.getElementById("examClockText");
+    if (timerEl) {
+      timerEl.textContent = formatSecondsMMSS(Math.max(0, examState.remainingSeconds));
+      if (examState.remainingSeconds <= 60) {
+        timerEl.classList.add("text-rose-600", "animate-pulse");
+      }
+    }
+    if (examState.remainingSeconds <= 0) {
+      submitComprehensiveExam(true);
+    }
+  }, 1000);
+}
+
+function submitComprehensiveExam(isTimeUp = false) {
+  if (examState.submitted) return;
+  stopExamTimer();
+  examState.submitted = true;
+
+  let correct = 0;
+  examState.questions.forEach((q, idx) => {
+    const ans = examState.userAnswers[idx];
+    if (checkQuestionAnswer(q, ans)) correct++;
+  });
+
+  renderExamView();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const prefix = isTimeUp ? "Hết giờ làm bài! " : "";
+  const pct = Math.round((correct / examState.questions.length) * 100);
+  if (pct >= 80) {
+    triggerCelebrationFireworks();
+    playSoundFanfare(true);
+    speakVietnamese(`${prefix}Chúc mừng tuyệt vời! Bạn đạt ${correct} trên ${examState.questions.length} câu, tương đương ${pct} phần trăm trong bài thi tổng hợp!`);
+  } else {
+    playSoundFanfare(false);
+    speakVietnamese(`${prefix}Bạn đạt ${correct} trên ${examState.questions.length} câu, tương đương ${pct} phần trăm. Hãy bấm xem lại các câu làm sai để củng cố ngữ pháp nhé!`);
+  }
+}
+
+function renderExamView() {
+  const container = document.getElementById("examViewContainer");
+  container.innerHTML = "";
+
+  const totalQ = examState.questions.length;
+  let answeredCount = 0;
+  let correctCount = 0;
+
+  examState.questions.forEach((q, idx) => {
+    const val = examState.userAnswers[idx];
+    const hasVal = q.type === "mcq" ? (val !== undefined && val !== null) : Boolean(String(val || "").trim());
+    if (hasVal) answeredCount++;
+    if (examState.submitted && checkQuestionAnswer(q, val)) correctCount++;
+  });
+
+  // Thanh đầu trang Thi Tổng Hợp
+  const headerCard = document.createElement("div");
+  headerCard.className = "bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4";
+  headerCard.innerHTML = `
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-1.5">
+        ⏱️ THI TỔNG HỢP 10 CHUYÊN ĐỀ
+      </div>
+      <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Đề Kiểm Tra Ngẫu Nhiên (${totalQ} Câu Hỏi)</h2>
+      <p class="text-xs sm:text-sm text-slate-500">Đã trả lời: <b>${answeredCount}/${totalQ}</b> câu</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="px-4 py-2 rounded-2xl bg-slate-900 text-white text-center">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Thời gian còn lại</div>
+        <div id="examClockText" class="text-lg sm:text-xl font-extrabold font-mono text-amber-400">${formatSecondsMMSS(examState.remainingSeconds)}</div>
+      </div>
+
+      ${
+        !examState.submitted
+          ? `<button type="button" id="submitExamNowBtn" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition">
+              📩 Nộp bài & Chấm điểm
+            </button>`
+          : `<button type="button" id="toggleExamWrongBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold border transition ${
+              examState.reviewWrongOnly
+                ? "bg-rose-600 text-white border-rose-600"
+                : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200"
+            }">
+              ${examState.reviewWrongOnly ? "👁️ Hiện tất cả câu" : "🔍 Xem lại câu sai"}
+            </button>`
+      }
+
+      <button type="button" id="exitExamModeBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition">
+        ← Về bài học
+      </button>
+    </div>
+  `;
+  container.appendChild(headerCard);
+
+  // Thẻ kết quả tổng hợp sau khi nộp bài
+  if (examState.submitted) {
+    const pct = Math.round((correctCount / totalQ) * 100);
+    const isHigh = pct >= 80;
+    const resultCard = document.createElement("div");
+    resultCard.className = `rounded-2xl p-5 border-2 shadow-sm flex flex-wrap items-center justify-between gap-4 ${
+      isHigh ? "bg-emerald-50 border-emerald-400" : "bg-amber-50 border-amber-400"
+    }`;
+    resultCard.innerHTML = `
+      <div class="space-y-1">
+        <div class="text-lg sm:text-xl font-extrabold ${isHigh ? "text-emerald-900" : "text-amber-900"}">
+          ${isHigh ? "🏆 XUẤT SẮC! BẠN ĐẠT ĐIỂM CAO!" : "📊 KẾT QUẢ BÀI THI TỔNG HỢP"}
+        </div>
+        <p class="text-sm text-slate-700">
+          Bạn trả lời đúng <b class="text-base">${correctCount}/${totalQ}</b> câu (Đạt <b>${pct}%</b>).
+          ${isHigh ? "Chúc mừng bạn đã nắm rất vững hệ thống ngữ pháp tiếng Anh!" : "Xem ngay đáp án đúng và giải thích bên dưới từng câu để rút kinh nghiệm."}
+        </p>
+      </div>
+      <button type="button" id="retakeExamBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow transition">
+        🔄 Làm đề ngẫu nhiên mới
+      </button>
+    `;
+    container.appendChild(resultCard);
+  }
+
+  // Danh sách các câu hỏi trong đề thi
+  examState.questions.forEach((q, idx) => {
+    const userVal = examState.userAnswers[idx];
+    const isCorrect = examState.submitted ? checkQuestionAnswer(q, userVal) : false;
+
+    if (examState.submitted && examState.reviewWrongOnly && isCorrect) {
+      return;
+    }
+
+    const qCard = document.createElement("div");
+    qCard.className = `bg-white rounded-2xl border-2 p-4 sm:p-5 shadow-sm ${
+      examState.submitted
+        ? isCorrect
+          ? "border-emerald-400 bg-emerald-50/15"
+          : "border-rose-400 bg-rose-50/15"
+        : "border-slate-200"
+    }`;
+
+    let inputHtml = "";
+    if (q.type === "mcq") {
+      const letters = ["A", "B", "C", "D"];
+      inputHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+        ${q.options.map((opt, optIdx) => {
+          const isChosen = userVal === optIdx;
+          const isRightOpt = q.answer === optIdx;
+          let style = "border-slate-200 bg-slate-50 hover:bg-indigo-50/60 text-slate-800";
+          if (examState.submitted) {
+            if (isRightOpt) style = "border-emerald-500 bg-emerald-100 text-emerald-950 font-bold";
+            else if (isChosen && !isRightOpt) style = "border-rose-500 bg-rose-100 text-rose-950 font-bold";
+            else style = "border-slate-200 bg-white text-slate-500 opacity-75";
+          } else if (isChosen) {
+            style = "border-indigo-600 bg-indigo-50 text-indigo-900 font-bold";
+          }
+          return `
+            <button type="button" data-eqidx="${idx}" data-eopt="${optIdx}" class="exam-mcq-btn text-left p-3 rounded-xl border-2 text-sm flex items-center gap-3 transition ${style}">
+              <span class="w-7 h-7 rounded-lg bg-white border border-slate-300 flex items-center justify-center text-xs font-extrabold flex-shrink-0">${letters[optIdx]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>`;
+    } else {
+      inputHtml = `
+        <div class="mt-3">
+          <input type="text" data-eqidx="${idx}" value="${String(userVal || "").replace(/"/g, "&quot;")}"
+            placeholder="Nhập từ/cụm từ còn thiếu..."
+            ${examState.submitted ? "disabled" : ""}
+            class="exam-fill-input w-full sm:w-96 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold outline-none ${
+              examState.submitted
+                ? isCorrect
+                  ? "border-emerald-500 bg-emerald-50 text-emerald-900"
+                  : "border-rose-500 bg-rose-50 text-rose-900"
+                : "border-slate-300 focus:border-indigo-600 bg-white"
+            }">
+        </div>
+      `;
+    }
+
+    let explanationHtml = "";
+    if (examState.submitted) {
+      const correctDisplay = q.type === "mcq"
+        ? `${["A", "B", "C", "D"][q.answer]}. ${q.options[q.answer]}`
+        : q.answer;
+      explanationHtml = `
+        <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs sm:text-sm">
+          <div class="font-extrabold text-emerald-700">✅ Đáp án đúng: <span class="underline">${correctDisplay}</span></div>
+          <div class="text-slate-700"><span class="font-bold text-indigo-700">💡 Giải thích:</span> ${q.explanation}</div>
+        </div>
+      `;
+    }
+
+    qCard.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-indigo-600 uppercase">Câu ${idx + 1} / ${totalQ}</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${q.topicTitle}</span>
+        </div>
+        ${
+          examState.submitted
+            ? isCorrect
+              ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">✓ Đúng</span>`
+              : `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">✕ Sai</span>`
+            : ""
+        }
+      </div>
+      <p class="text-sm sm:text-base font-bold text-slate-900">${q.question}</p>
+      ${inputHtml}
+      ${explanationHtml}
+    `;
+    container.appendChild(qCard);
+  });
+
+  // Sự kiện trong chế độ Thi Tổng Hợp
+  container.querySelectorAll(".exam-mcq-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (examState.submitted) return;
+      const qIdx = Number(btn.getAttribute("data-eqidx"));
+      const optIdx = Number(btn.getAttribute("data-eopt"));
+      examState.userAnswers[qIdx] = optIdx;
+      renderExamView();
+    });
+  });
+
+  container.querySelectorAll(".exam-fill-input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const qIdx = Number(inp.getAttribute("data-eqidx"));
+      examState.userAnswers[qIdx] = inp.value;
+    });
+  });
+
+  const submitBtn = document.getElementById("submitExamNowBtn");
+  if (submitBtn) {
+    submitBtn.addEventListener("click", () => submitComprehensiveExam(false));
+  }
+
+  const toggleWrongBtn = document.getElementById("toggleExamWrongBtn");
+  if (toggleWrongBtn) {
+    toggleWrongBtn.addEventListener("click", () => {
+      examState.reviewWrongOnly = !examState.reviewWrongOnly;
+      renderExamView();
+    });
+  }
+
+  const retakeBtn = document.getElementById("retakeExamBtn");
+  if (retakeBtn) {
+    retakeBtn.addEventListener("click", () => startComprehensiveExam(totalQ));
+  }
+
+  document.getElementById("exitExamModeBtn").addEventListener("click", () => {
+    stopExamTimer();
+    examState.active = false;
+    renderAll();
+  });
+}
+
+// ============================================================================
+// 8. ĐIỀU PHỐI HIỂN THỊ TỔNG THỂ & SỰ KIỆN GIAO DIỆN
+// ============================================================================
+function renderAll() {
+  updateProgressUI();
+  renderTopicSidebar();
+
+  const topicView = document.getElementById("topicViewContainer");
+  const examView = document.getElementById("examViewContainer");
+
+  if (examState.active) {
+    topicView.classList.add("hidden");
+    examView.classList.remove("hidden");
+    renderExamView();
+    return;
+  }
+
+  examView.classList.add("hidden");
+  topicView.classList.remove("hidden");
+
+  const topic = GRAMMAR_TOPICS.find(t => t.id === appState.activeTopicId) || GRAMMAR_TOPICS[0];
+  document.getElementById("topicBadge").textContent = `CHUYÊN ĐỀ ${String(topic.id).padStart(2, "0")}`;
+  document.getElementById("topicLevelBadge").textContent = topic.level;
+  document.getElementById("topicTitle").textContent = topic.title;
+  document.getElementById("topicSubtitle").textContent = topic.subtitle;
+  document.getElementById("topicQuizCount").textContent = topic.quizzes.length;
+
+  const tabTheoryBtn = document.getElementById("tabTheoryBtn");
+  const tabPracticeBtn = document.getElementById("tabPracticeBtn");
+  const theorySection = document.getElementById("theorySection");
+  const practiceSection = document.getElementById("practiceSection");
+
+  if (appState.activeTab === "theory") {
+    tabTheoryBtn.className = "flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+    tabPracticeBtn.className = "flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+    theorySection.classList.remove("hidden");
+    practiceSection.classList.add("hidden");
+    renderTheorySection(topic);
+  } else {
+    tabPracticeBtn.className = "flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+    tabTheoryBtn.className = "flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+    practiceSection.classList.remove("hidden");
+    theorySection.classList.add("hidden");
+    renderPracticeSection(topic);
+  }
+}
+
+// Chuyển tab Lý thuyết / Bài tập
+document.getElementById("tabTheoryBtn").addEventListener("click", () => {
+  appState.activeTab = "theory";
+  renderAll();
+});
+
+document.getElementById("tabPracticeBtn").addEventListener("click", () => {
+  appState.activeTab = "practice";
+  renderAll();
+});
+
+// Chuyển giọng Anh-Mỹ (US) / Anh-Anh (UK)
+const accentUSBtn = document.getElementById("accentUSBtn");
+const accentUKBtn = document.getElementById("accentUKBtn");
+
+accentUSBtn.addEventListener("click", () => {
+  selectedAccent = "en-US";
+  accentUSBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition";
+  accentUKBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+});
+
+accentUKBtn.addEventListener("click", () => {
+  selectedAccent = "en-GB";
+  accentUKBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition";
+  accentUSBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+});
+
+// Đồng bộ thanh trượt tốc độ đọc trên Desktop & Mobile
+function syncSpeechRate(val) {
+  speechRate = parseFloat(val) || 1.0;
+  document.getElementById("speechRateSlider").value = speechRate;
+  document.getElementById("speechRateSliderMobile").value = speechRate;
+  document.getElementById("speechRateLabel").textContent = `${speechRate.toFixed(1)}x`;
+  document.getElementById("speechRateLabelMobile").textContent = `${speechRate.toFixed(1)}x`;
+}
+document.getElementById("speechRateSlider").addEventListener("input", e => syncSpeechRate(e.target.value));
+document.getElementById("speechRateSliderMobile").addEventListener("input", e => syncSpeechRate(e.target.value));
+
+// Bật / Tắt âm thanh phản hồi
+document.getElementById("sfxToggleBtn").addEventListener("click", () => {
+  sfxEnabled = !sfxEnabled;
+  document.getElementById("sfxIcon").textContent = sfxEnabled ? "🔊" : "🔇";
+  document.getElementById("sfxText").textContent = sfxEnabled ? "Âm thanh: Bật" : "Âm thanh: Tắt";
+  if (sfxEnabled) ensureAudio();
+});
+
+// Nghe lại lời chào / nhận xét tiếng Việt
+document.getElementById("replayVietnameseBtn").addEventListener("click", () => {
+  speakVietnamese(lastVietnameseMessage);
+});
+
+// Đặt lại tiến độ học tập
+document.getElementById("resetProgressBtn").addEventListener("click", () => {
+  appState.progress = {};
+  appState.topicAnswers = {};
+  saveProgressToStorage();
+  renderAll();
+  speakVietnamese("Đã đặt lại toàn bộ tiến độ học tập về ban đầu.");
+});
+
+// Điều khiển Drawer trên di động
+const topicSidebar = document.getElementById("topicSidebar");
+const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+
+function openMobileSidebar() {
+  topicSidebar.classList.remove("-translate-x-full");
+  sidebarBackdrop.classList.remove("hidden");
+}
+function closeMobileSidebar() {
+  topicSidebar.classList.add("-translate-x-full");
+  sidebarBackdrop.classList.add("hidden");
+}
+document.getElementById("mobileMenuBtn").addEventListener("click", openMobileSidebar);
+document.getElementById("closeSidebarBtn").addEventListener("click", closeMobileSidebar);
+sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+// Modal Thi Tổng Hợp
+const examConfigModal = document.getElementById("examConfigModal");
+document.getElementById("openExamModalBtn").addEventListener("click", () => {
+  examConfigModal.classList.remove("hidden");
+});
+document.getElementById("closeExamModalBtn").addEventListener("click", () => {
+  examConfigModal.classList.add("hidden");
+});
+document.getElementById("cancelExamBtn").addEventListener("click", () => {
+  examConfigModal.classList.add("hidden");
+});
+
+document.querySelectorAll('input[name="examCount"]').forEach(radio => {
+  radio.addEventListener("change", () => {
+    const is15 = radio.value === "15" && radio.checked;
+    document.getElementById("examOpt15Label").className = is15
+      ? "block p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/60 cursor-pointer transition"
+      : "block p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 cursor-pointer transition";
+    document.getElementById("examOpt30Label").className = !is15
+      ? "block p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/60 cursor-pointer transition"
+      : "block p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 cursor-pointer transition";
+  });
+});
+
+document.getElementById("startExamBtn").addEventListener("click", () => {
+  const chosen = document.querySelector('input[name="examCount"]:checked');
+  const count = chosen ? Number(chosen.value) : 15;
+  examConfigModal.classList.add("hidden");
+  startComprehensiveExam(count);
+});
+
+// Khởi chạy ứng dụng
+loadVoicesList();
+loadProgressFromStorage();
+renderAll();
+</script>
+</body>
+</html>
